@@ -17,7 +17,9 @@ SRC := test_main.c \
        $(LOGIC)/servo_slew.c \
        $(LOGIC)/link_monitor.c \
        $(LOGIC)/wit_frame.c \
-       $(LOGIC)/qr_frame.c
+       $(LOGIC)/qr_frame.c \
+       $(LOGIC)/pid.c \
+       $(LOGIC)/odometry.c
 HDR := $(wildcard $(LOGIC)/*.h)
 
 ifeq ($(OS),Windows_NT)

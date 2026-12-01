@@ -60,6 +60,10 @@ virtualFolder:
         - path: ../logic/link_monitor.h
         - path: ../logic/wit_frame.h
         - path: ../logic/qr_frame.h
+        - path: ../logic/pid.c
+        - path: ../logic/pid.h
+        - path: ../logic/odometry.c
+        - path: ../logic/odometry.h
       folders: []
     - name: CORE
       files:

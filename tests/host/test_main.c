@@ -10,6 +10,8 @@
 #include "bt_cmd.h"
 #include "link_monitor.h"
 #include "mecanum.h"
+#include "odometry.h"
+#include "pid.h"
 #include "qr_frame.h"
 #include "servo_slew.h"
 #include "wit_frame.h"
@@ -336,14 +338,205 @@ static void test_qr_frame(void)
     CHECK(value == 987654);
 }
 
+/* ------------------------------------------------- mecanum_forward */
+
+static void test_mecanum_roundtrip(void)
+{
+    static const double hl = 10.0, hw = 11.0;
+    static const double cases[][3] = {
+        {0.0, 0.0, 0.0},
+        {1.0, 0.0, 0.0},
+        {0.0, 1.0, 0.0},
+        {0.0, 0.0, 1.0},
+        {0.3, 0.4, -0.5},
+        {-2.5, 7.0, 0.75},
+    };
+
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++)
+    {
+        mecanum_wheel_t wheel;
+        double vx, vy, w;
+        mecanum_solve(cases[i][0], cases[i][1], cases[i][2], hl, hw, &wheel);
+        mecanum_forward(&wheel, hl, hw, &vx, &vy, &w);
+        check_near(vx, cases[i][0], 1e-9, "roundtrip vx");
+        check_near(vy, cases[i][1], 1e-9, "roundtrip vy");
+        check_near(w, cases[i][2], 1e-9, "roundtrip w");
+    }
+}
+
+/* ---------------------------------------------------------------- pid */
+
+static void test_pid(void)
+{
+    incremental_pid_t inc;
+    position_pid_t pos;
+    int i;
+
+    CHECK(pid_limit(5.0f, 10.0f) == 5.0f);
+    CHECK(pid_limit(-5.0f, 10.0f) == -5.0f);
+    CHECK(pid_limit(15.0f, 10.0f) == 10.0f);
+    CHECK(pid_limit(-15.0f, 10.0f) == -10.0f);
+
+    /* incremental form accumulates Kp*de + Ki*e + Kd*dde */
+    memset(&inc, 0, sizeof(inc));
+    inc.Kp = 1.0f;
+    inc.Ki = 0.5f;
+    inc.Kd = 0.0f;
+    inc.OutputMax = 1000.0f;
+
+    incremental_pid_step(&inc, 10.0f, 0.0f);   /* e=10 -> +10 + 5  = 15 */
+    check_near(inc.Output, 15.0, 1e-5, "inc step 1");
+    incremental_pid_step(&inc, 10.0f, 4.0f);   /* e=6  -> -4 + 3   = 16 */
+    check_near(inc.Output, 14.0, 1e-5, "inc step 2");
+    incremental_pid_step(&inc, 10.0f, 10.0f);  /* e=0  -> -6       = 10 */
+    check_near(inc.Output, 8.0, 1e-5, "inc step 3");
+
+    memset(&inc, 0, sizeof(inc));
+    inc.Kp = 100.0f;
+    inc.OutputMax = 50.0f;
+    incremental_pid_step(&inc, 100.0f, 0.0f);
+    check_near(inc.Output, 50.0, 1e-5, "inc saturation");
+
+    /* positional form: inside the dead zone the integral is active */
+    memset(&pos, 0, sizeof(pos));
+    pos.Kp = 1.0f;
+    pos.Kd = 0.0f;
+    pos.Ki = 0.1f;
+    pos.I_outputMax = 100.0f;
+    pos.OutputMax = 100.0f;
+
+    position_pid_step(&pos, 10.0f, 0.0f, 300.0f);
+    check_near(pos.Output, 11.0, 1e-5, "pos step 1");
+    position_pid_step(&pos, 10.0f, 0.0f, 300.0f);
+    check_near(pos.Output, 12.0, 1e-5, "pos step 2");
+
+    /* outside the dead zone the integral is frozen */
+    memset(&pos, 0, sizeof(pos));
+    pos.Kp = 1.0f;
+    pos.Ki = 0.1f;
+    pos.I_outputMax = 100.0f;
+    pos.OutputMax = 100.0f;
+    position_pid_step(&pos, 10.0f, 0.0f, 1.0f);
+    check_near(pos.Integral, 0.0, 1e-6, "pos dead zone integral");
+    check_near(pos.Output, 10.0, 1e-5, "pos dead zone output");
+
+    /* integral and output saturation */
+    memset(&pos, 0, sizeof(pos));
+    pos.Ki = 10.0f;
+    pos.I_outputMax = 5.0f;
+    pos.OutputMax = 3.0f;
+    for (i = 0; i < 10; i++)
+        position_pid_step(&pos, 10.0f, 0.0f, 300.0f);
+    check_near(pos.Integral, 5.0, 1e-5, "pos integral clamp");
+    check_near(pos.Output, 3.0, 1e-5, "pos output clamp");
+}
+
+/* ----------------------------------------------------------- odometry */
+
+static void test_odometry(void)
+{
+    const float ec = 0.01f; /* cm per count  */
+    const float dt = 0.01f; /* s per tick    */
+    float dx, dy, vx, vy, heading;
+
+    /* straight ahead: all wheels turn the same amount */
+    odometry_step(100.0f, 100.0f, 100.0f, 0.0f, ec, dt, &dx, &dy, &vx, &vy, &heading);
+    check_near(dx, 0.0, 1e-6, "odom forward dx");
+    check_near(dy, 1.0, 1e-6, "odom forward dy");
+    check_near(vx, 0.0, 1e-4, "odom forward vx");
+    check_near(vy, 100.0, 1e-4, "odom forward vy");
+
+    /* strafe right: fl and br positive, fr negative */
+    odometry_step(-100.0f, 100.0f, 100.0f, 0.0f, ec, dt, &dx, &dy, &vx, &vy, &heading);
+    check_near(dx, 1.0, 1e-6, "odom strafe dx");
+    check_near(dy, 0.0, 1e-6, "odom strafe dy");
+
+    /* the rotation term cancels out of both translation sums */
+    odometry_step(-100.0f + 21.0f, 100.0f + 21.0f, 100.0f - 21.0f, 0.0f, ec, dt,
+                  &dx, &dy, &vx, &vy, &heading);
+    check_near(dx, 1.0, 1e-6, "odom spin-free dx");
+    check_near(dy, 0.0, 1e-6, "odom spin-free dy");
+
+    /* yaw 90 deg rotates the body-frame delta by -90 deg */
+    odometry_step(-100.0f, 100.0f, 100.0f, 90.0f, ec, dt, &dx, &dy, &vx, &vy, &heading);
+    check_near(dx, 0.0, 1e-6, "odom yaw90 dx");
+    check_near(dy, -1.0, 1e-6, "odom yaw90 dy");
+
+    /* yaw outside [0, 360) is normalised */
+    odometry_step(100.0f, 100.0f, 100.0f, 450.0f, ec, dt, &dx, &dy, &vx, &vy, &heading);
+    check_near(heading, 1.5707964f, 1e-5, "odom heading wrap");
+}
+
+/* --------------------------------------------------------- closed loop */
+
+/*
+ * Command -> inverse kinematics -> four incremental PIDs -> first-order
+ * motor model -> forward kinematics. Checks that the control law converges
+ * back to the commanded chassis velocity with the firmware's own gains.
+ */
+static void test_closed_loop(void)
+{
+    const double hl = 10.0, hw = 11.0;
+    const float target_vx = 10.0f, target_vy = 20.0f, target_w = 0.2f;
+    mecanum_wheel_t target, measured;
+    incremental_pid_t pid[4];
+    float speed[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    float wheel_target[4];
+    double vx = 0.0, vy = 0.0, w = 0.0;
+    int i, step;
+
+    mecanum_solve(target_vx, target_vy, target_w, hl, hw, &target);
+    wheel_target[0] = (float)target.fr;
+    wheel_target[1] = (float)target.fl;
+    wheel_target[2] = (float)target.bl;
+    wheel_target[3] = (float)target.br;
+
+    /* firmware gains from Motor_parameter_Init() */
+    for (i = 0; i < 4; i++)
+    {
+        memset(&pid[i], 0, sizeof(pid[i]));
+        pid[i].Kp = 10.0f;
+        pid[i].Ki = 3.0f;
+        pid[i].Kd = 0.0f;
+        pid[i].OutputMax = 5999.0f;
+    }
+
+    for (step = 0; step < 800; step++)
+    {
+        for (i = 0; i < 4; i++)
+        {
+            incremental_pid_step(&pid[i], wheel_target[i], speed[i]);
+            /* first-order motor + gearbox: steady-state speed = 0.05 * PWM */
+            speed[i] += 0.05f * (0.05f * pid[i].Output - speed[i]);
+        }
+    }
+
+    measured.fr = speed[0];
+    measured.fl = speed[1];
+    measured.bl = speed[2];
+    measured.br = speed[3];
+    mecanum_forward(&measured, hl, hw, &vx, &vy, &w);
+
+    check_near(vx, target_vx, fabs(target_vx) * 0.02 + 1e-3, "closed loop vx");
+    check_near(vy, target_vy, fabs(target_vy) * 0.02 + 1e-3, "closed loop vy");
+    check_near(w, target_w, fabs(target_w) * 0.02 + 1e-3, "closed loop w");
+
+    for (i = 0; i < 4; i++)
+        CHECK(fabs(speed[i]) < 3.0 * (fabs(wheel_target[i]) + 1.0));
+}
+
 int main(void)
 {
     test_mecanum();
+    test_mecanum_roundtrip();
     test_bt_decode();
     test_servo_slew();
     test_link_monitor();
     test_wit_frame();
     test_qr_frame();
+    test_pid();
+    test_odometry();
+    test_closed_loop();
 
     printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

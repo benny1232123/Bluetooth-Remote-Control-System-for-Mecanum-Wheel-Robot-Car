@@ -320,56 +320,14 @@ float limit(float x, float y)
 #define Integraldead_zone 300 // �������� �����Լ���������
 void PositionPID_Calculate(Position_PID *pid,const float Target,const float Measure)
 {
-
-  if(pid == NULL)
-    return;
-	pid->Err = Target - Measure;
-	
-  pid->Output = pid->Kp * pid->Err + pid->Kd * (pid->Err - pid->Last_Err);
-  
-#ifdef HAVE_PID_INTEGRAL
-    /* ���ַ��� */
-  if(fabs(pid->Err) > Integraldead_zone)
-  {
-    pid->index=0;
-  }else
-  {
-    pid->index = 1;
-  }
-  pid->Integral += pid->Ki * pid->Err * pid->index;
-  
-  pid->Integral = limit(pid->Integral,pid->I_outputMax);
-  
-  pid->Output += pid->Integral;
-#endif
-  
-  pid->Output = limit(pid->Output,pid->OutputMax);
-  
-  pid->Last_Err = pid->Err;
-  
+  position_pid_step(pid, Target, Measure, (float)Integraldead_zone);
 }
 
 
 //--------------------------------------------------------------------------------------------����ʽPID      40     0     +40      0
-void IncrementalPID_Calculate(Incremental_PID *pid,const float Target,const float Measure)	//							40      10    +30    30-40 = -10  �����ӽ���
-																																														//							40      41    -1      0
-																																															//            40      45    -5      -5-��-1��=-4  ����ӽ�Ŀ��
+void IncrementalPID_Calculate(Incremental_PID *pid,const float Target,const float Measure)
 {
-  if(pid == NULL)									
-    return;
-  pid->Err = Target - Measure;	
-	
-  pid->p_out = pid->Kp * (pid->Err - pid->Last_Err);//�仯��
-  pid->i_out = pid->Ki * pid->Err;//��� 
-  pid->d_out = pid->Kd * (pid->Err - 2.0f*pid->Last_Err + pid->Previous_Err);
-  
-  pid->Output += pid->p_out + pid->i_out + pid->d_out; 
-  
-  pid->Output = limit(pid->Output, pid->OutputMax); // �޷�
-  
-  pid->Previous_Err = pid->Last_Err;
-  pid->Last_Err = pid->Err;
-  
+  incremental_pid_step(pid, Target, Measure);
 }
 
 
@@ -500,72 +458,25 @@ void speed_translation(Motor *motor)//�����ٶȻ���
 /**
   * @�������ܣ������˶�ѧ���������ӱ���ֵ->����������̼�����
   */
-void RobotCalculate(void)//�����˶�ѧ���������ӱ���ֵ->����������̼�����
+void RobotCalculate(void)
 {
-    // ����ÿ֡��motors[4]�������g_robot
-//    float deltacounts[4]={0,0,0,0};
-    float delta_x_o, delta_y_o;
-    float delta_x, delta_y;
-    float everycount;
-    
-    my_car.now_the = my_car.yaw * PI / 180.0f;    //��ǰ�Ƕ�ת���ɵ�ǰ����
-    
-    while((my_car.now_the >= 2.0f * PI) || (my_car.now_the < 0))
-    {
-        if(my_car.now_the >= 2.0f * PI)
-            my_car.now_the = my_car.now_the - 2.0f * PI;
-        if(my_car.now_the < 0)
-            my_car.now_the = my_car.now_the + 2.0f * PI;
-    }
-    
-    everycount = ((1.0f/ENCODER_ACCURACY)*Tooth_Proportion)*Perimeter;//ÿ�������߶���cm
-    
-//    deltacounts[0] = my_car.motor_2.encoder_count_f; //FR
-//    deltacounts[1] = my_car.motor_1.encoder_count_f; //FL
-//    deltacounts[2] = my_car.motor_4.encoder_count_f; //BR
-//    deltacounts[3] = my_car.motor_3.encoder_count_f; //BL
-//    delta_x_o = (-deltacounts[1] + deltacounts[2]) / (2.0f) * everycount; //-FR+BR
-//    delta_y_o = (deltacounts[0] + deltacounts[1]) / (2.0f) * everycount;  //FL+FL
+	float delta_x, delta_y;
+	float v_x, v_y, heading;
+	float everycount = ((1.0f/ENCODER_ACCURACY)*Tooth_Proportion)*Perimeter; /* cm per encoder count */
 
-//    delta_x_o = (-deltacounts[1] + deltacounts[2]) / (2.0f) * everycount; //-FR+BR
-//    delta_y_o = (deltacounts[0] + deltacounts[1]) / (2.0f) * everycount;  //FL+FL
-//		delta_x_o = (-my_car.motor_1.encoder_count_f + my_car.motor_4.encoder_count_f) / (2.0f) * everycount;  //-FR+BR
-//    delta_y_o = ( my_car.motor_1.encoder_count_f + my_car.motor_2.encoder_count_f) / (2.0f) * everycount; //FL+FR
+	odometry_step(my_car.motor_1.encoder_count_f, /* FR */
+	              my_car.motor_2.encoder_count_f, /* FL */
+	              my_car.motor_4.encoder_count_f, /* BR */
+	              my_car.yaw, everycount, ENCODER_TIME_S,
+	              &delta_x, &delta_y, &v_x, &v_y, &heading);
 
-		delta_x_o = (-my_car.motor_1.encoder_count_f + my_car.motor_2.encoder_count_f) / (2.0f) * everycount;  //-FR+FL
-    delta_y_o = ( my_car.motor_1.encoder_count_f + my_car.motor_4.encoder_count_f) / (2.0f) * everycount; //FR+BR
-		
-    if (my_car.now_the >= 0 && my_car.now_the < (PI/2.0f))
-    {
-        delta_x = delta_x_o * sin(PI/2.0f - my_car.now_the) + delta_y_o * cos(PI/2.0f - my_car.now_the);
-        delta_y = -delta_x_o * cos(PI/2.0f - my_car.now_the) + delta_y_o * sin(PI/2.0f - my_car.now_the);
-    }
-    
-    if (my_car.now_the >= (PI/2.0f) && my_car.now_the < PI)
-    {
-        delta_x = -delta_x_o * sin(my_car.now_the - PI/2.0f) + delta_y_o * cos(my_car.now_the - (PI/2.0f));
-        delta_y = -delta_x_o * cos(my_car.now_the - PI/2.0f) - delta_y_o * sin(my_car.now_the - (PI/2.0f));
-    }
-    
-    if (my_car.now_the >= PI && my_car.now_the < (3.0f*PI/2.0f))
-    {
-        delta_x = -delta_x_o * cos(my_car.now_the - PI) - delta_y_o * sin(my_car.now_the - PI);
-        delta_y = delta_x_o * sin(my_car.now_the - PI) - delta_y_o * cos(my_car.now_the - PI);
-    }
-    
-    if (my_car.now_the >= (3.0f*PI/2.0f) && my_car.now_the < (2.0f*PI))
-    {
-        delta_x = delta_x_o * sin(my_car.now_the - 3.0f*PI/2.0f) - delta_y_o * cos(my_car.now_the - 3.0f*PI/2.0f);
-        delta_y = delta_x_o * cos(my_car.now_the - 3.0f*PI/2.0f) + delta_y_o * sin(my_car.now_the - 3.0f*PI/2.0f);
-    }
-    
-		my_car.now_v_x = delta_x / ENCODER_TIME_S;
-		my_car.now_v_y = delta_y / ENCODER_TIME_S;
-    my_car.now_x += delta_x;
-    my_car.now_y += delta_y;
-		my_car.now_point[0] = my_car.now_x;
-		my_car.now_point[1] = my_car.now_y;
-
+	my_car.now_v_x = v_x;
+	my_car.now_v_y = v_y;
+	my_car.now_the = heading;
+	my_car.now_x += delta_x;
+	my_car.now_y += delta_y;
+	my_car.now_point[0] = my_car.now_x;
+	my_car.now_point[1] = my_car.now_y;
 }
 
 void car_yaw_pid(void)//�ǶȻ�PID��λ��ʽPID���ƣ�

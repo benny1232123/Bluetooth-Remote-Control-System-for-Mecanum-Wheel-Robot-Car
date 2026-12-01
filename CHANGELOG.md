@@ -17,6 +17,11 @@
   `wit_feed`、`qr_feed`，全部不依赖 HAL，固件与主机测试共用同一份实现。
 - **主机端单元测试 `tests/host/`**：约 13000 条断言，`make test` 即可运行；
   舵机插值与原实现穷举对拍。
+- **控制律进入 `logic/`**：`incremental_pid_step` / `position_pid_step`（`logic/pid.c`）与
+  里程计 `odometry_step`（`logic/odometry.c`，来自 `RobotCalculate()` 的逐行移植），
+  固件中的 `*PID_Calculate()` 与 `RobotCalculate()` 降为薄适配器。
+- **整条控制链的闭环仿真测试**：指令 → 逆解 → 四路增量 PID → 一阶电机模型 → 正解，
+  用固件自身的 Kp/Ki/Kd 验证收敛，并检查不发散。
 
 ### Fixed
 - `USER/main.c` 第 354 行存在一段残缺字节（既非注释也非代码），任何编译器都无法通过；
@@ -32,6 +37,9 @@
   固件二进制 md5 一致，证明只动了注释。
 - `mecanum()`、`BT_ApplyCommand()` 的大小写归一、TIM7 的舵机插值、心跳/超时判定、
   USART3 帧解析、UART5 扫码解析改为调用 `logic/` 中的纯函数。
+- `Position_PID` / `Incremental_PID` 改为 `logic/pid.h` 中类型的别名，`my_car` 字段与所有调用点不变。
+- GCC 目标文件改为保留目录结构（`build/logic/pid.o`），避免 `HARDWARE/PID.c` 与 `logic/pid.c`
+  在大小写不敏感的文件系统上撞名。
 
 ### Known issues
 - `1` / `2` 速度档在协议文档中缺失实现，已从 README 移除并在 §8 说明。

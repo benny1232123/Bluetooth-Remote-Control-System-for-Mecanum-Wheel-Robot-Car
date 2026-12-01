@@ -1,6 +1,7 @@
 #ifndef __SERVO_H
 #define __SERVO_H
 #include "ALL_Head.h"
+#include "../logic/pid.h"
 
 //���������ķ�����˶�ѧ��xy����ϵ��
 #define MECANUM_CAR_length  	20.0f //���ֳ�����(cm) (ǰ��������־�)
@@ -88,35 +89,11 @@ extern int16_t  Encoder_BR;  //�Һ��ֱ�����ֵ
 
 
 #define HAVE_PID_INTEGRAL 
+/* PID structs now live in logic/pid.h (host tested). */
 //--------------------------------------------------------------------------------------------λ��ʽPID
-typedef struct{
-  float Kp;
-  float Ki;
-  float Kd;
-#ifdef HAVE_PID_INTEGRAL
-  int index;            // ���ַ���ϵ��
-  float Integral;       // ������
-  float I_outputMax;    // �����޷�
-#endif
-	float Err;
-  float Last_Err;       // �ϴ����
-  float Output;         // PID���
-  float OutputMax;      // λ��ʽPID����޷�
-}Position_PID;
+typedef position_pid_t Position_PID;
 //--------------------------------------------------------------------------------------------����ʽPID
-typedef struct{
-  float Kp;
-  float Ki;
-  float Kd;
-  float p_out;
-  float i_out;
-  float d_out;
-  float Err;
-  float Last_Err;       // �ϴ����
-  float Previous_Err;   // ���ϴ����
-  float Output;
-  float OutputMax;      // ����ʽʽPID����޷�
-}Incremental_PID;
+typedef incremental_pid_t Incremental_PID;
 
 //--------------------------------------------------------------------------------------------�������
 typedef struct {

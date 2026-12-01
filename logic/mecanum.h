@@ -25,4 +25,12 @@ void mecanum_solve(double v_x, double v_y, double w,
                    double half_length, double half_width,
                    mecanum_wheel_t *out);
 
+/*
+ * Forward kinematics: exact inverse of mecanum_solve().
+ * Recovered velocities are written through the output pointers.
+ */
+void mecanum_forward(const mecanum_wheel_t *wheel,
+                     double half_length, double half_width,
+                     double *v_x, double *v_y, double *w);
+
 #endif /* LOGIC_MECANUM_H */

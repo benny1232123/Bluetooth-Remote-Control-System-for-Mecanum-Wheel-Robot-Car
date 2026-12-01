@@ -32,10 +32,12 @@ flowchart TB
     HMI[LCD 状态页]
   end
   subgraph L2[算法与逻辑层]
-    RC[RobotCalculate<br/>轮速 → 底盘速度]
-    PID[IncrementalPID / PositionPID / YawPID]
+    RC[RobotCalculate<br/>适配器]
+    PID[IncrementalPID / PositionPID<br/>适配器]
     subgraph LOGIC[logic/ 无 HAL 依赖]
-      MK[mecanum_solve<br/>逆运动学]
+      MK[mecanum_solve / mecanum_forward<br/>正逆运动学]
+      OD[odometry_step<br/>码盘 → 位移]
+      PD[incremental / position pid]
       BC[bt_decode<br/>指令解码]
       SS[servo_slew<br/>舵机插值]
       LM[link_monitor<br/>心跳 / 超时]
@@ -66,11 +68,12 @@ flowchart TB
   L2 --> L3 --> L4
 ```
 
-依赖方向自上而下。`logic/` 中的模块只依赖 `<stdint.h>` / `<stdbool.h>`，不引用任何 HAL 头文件，
-因此可以在主机上编译并做单元测试（见 §7）。
+依赖方向自上而下。`logic/` 中的模块只依赖 `<stdint.h>` / `<stdbool.h>` / `<math.h>`，不引用任何 HAL 头文件，
+因此可以在主机上编译并做单元测试（见 §8）。`RobotCalculate()` 与 `*PID_Calculate()` 现在只是薄适配器：
+算法在 `logic/odometry.c` 与 `logic/pid.c`，适配器负责把 `my_car` 的字段传进去。
 
-仍未解耦的是 `RobotCalculate()`、PID 与 `my_car` 全局结构体：它们直接读写硬件状态，
-只能上机验证。把它们推进 `logic/` 是 Roadmap 的下一步。
+仍未解耦的是 `my_car` 全局结构体本身，以及 PWM/TB6612 输出与 Emm_V5 帧组装——
+它们直接读写硬件，只能上机验证。
 
 ## 3. 控制链路
 
@@ -86,11 +89,14 @@ Encoder_BL = +TIM3_cnt
 ```
 
 `speed_translation()` 按 `ENCODER_ACCURACY = 53760`、`ENCODER_TIME_S = 0.01` 把计数换算成
-"每控制周期的转速值"（未标定为 m/s）。`RobotCalculate()` 用同一组几何参数反解出 `now_v_x / now_v_y / yaw`。
+"每控制周期的转速值"（未标定为 m/s）。`RobotCalculate()` 调用 `logic/odometry.c` 的 `odometry_step()`：
+把 `(fl - fr)/2` 与 `(fr + br)/2` 投影到车体系，再按当前偏航角旋转到世界系，
+累加到 `now_x / now_y`。自转项 `w·(L+W)` 在两个配对和里互相抵消，所以只用三个轮子也是精确的；
+第四个轮子（BL）不参与计算，这是原实现的写法，已由测试固定。
 
 ### 3.2 逆运动学
 
-`mecanum(v_y, v_x, w)`，其中 `HALF_LENGTH = 10 cm`、`HALF_WIDTH = 11 cm`：
+`mecanum()` 是 `logic/mecanum.c:mecanum_solve()` 的适配器，`HALF_LENGTH = 10 cm`、`HALF_WIDTH = 11 cm`：
 
 ```
 FR = v_y - v_x + w·(L+W)
@@ -217,17 +223,20 @@ make test        # 等价于 make -C tests/host
 
 | 模块 | 覆盖方式 |
 |------|----------|
-| `mecanum_solve` | 前进/平移/自转的符号关系、组合指令、线性叠加性 |
+| `mecanum_solve` / `mecanum_forward` | 前进/平移/自转的符号关系、组合指令、线性叠加、正逆解往返 |
 | `bt_decode` | 大小写语义、hold/no-hold 两种模式、数字与符号、NUL |
 | `servo_slew` | 与原始三段实现**穷举对拍**（0..300 × 全部预设目标 × 6 种步长） |
 | `link_monitor` | 边界值（等于超时不触发）与 32 位计数器回绕 |
 | `wit_feed` | 完整帧解析、伪帧头重同步、负角度符号扩展 |
 | `qr_feed` | 正常帧、分隔符错误、非数字、坏帧后重同步 |
+| `incremental_pid_step` / `position_pid_step` | 逐步手算对拍、输出与积分饱和、积分死区门控 |
+| `odometry_step` | 平移/横移的配对关系、自转项抵消、90° 旋转、角度归一化 |
+| 闭环仿真 | 指令 → 逆解 → 四路增量 PID → 一阶电机模型 → 正解，验证收敛回原指令 |
 
 当前约 13000 条断言。`servo_slew` 有一处**有意偏差**：原实现的上升分支不封顶，
 当距离目标恰好 1 个计数且步长 ≥ 2 时会永久抖动（149 → 151 → 149 …）；新实现停在目标位。
 该偏差在测试中显式固定，避免被无意改回。
 
-未覆盖的部分：`RobotCalculate()`、PID、TB6612 输出、Emm_V5 帧、TFT 刷新——这些与 HAL 绑定，
-需要上机或后续引入 HAL 桩后才能做主机端验证。
+闭环仿真用的是一阶电机模型（`speed += 0.05 * (0.05 * PWM - speed)`），只说明控制律收敛，
+不代表真实电机参数；真机仍需整定。
 

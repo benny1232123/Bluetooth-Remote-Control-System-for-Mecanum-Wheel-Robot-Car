@@ -48,9 +48,10 @@ C_SOURCES := \
 
 ASM_SOURCES := platform/startup_stm32f103ze.s
 
-OBJECTS := $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)) $(notdir $(ASM_SOURCES:.s=.o)))
-vpath %.c $(sort $(dir $(C_SOURCES)))
-vpath %.s $(sort $(dir $(ASM_SOURCES)))
+# Objects mirror the source tree (build/HARDWARE/Button.o, build/logic/pid.o).
+# Flat names would collide on case-insensitive file systems: HARDWARE/PID.c and
+# logic/pid.c would both map to build/pid.o.
+OBJECTS := $(addprefix $(BUILD_DIR)/,$(C_SOURCES:.c=.o) $(ASM_SOURCES:.s=.o))
 
 .PHONY: all clean size test
 
@@ -64,10 +65,12 @@ test:
 $(BUILD_DIR):
 	@mkdir -p $@
 
-$(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: %.c Makefile
+	@mkdir -p $(dir $@)
 	$(CC) -c $(CFLAGS) -MMD -MP $< -o $@
 
-$(BUILD_DIR)/%.o: %.s Makefile | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: %.s Makefile
+	@mkdir -p $(dir $@)
 	$(AS) -c $(ASFLAGS) $< -o $@
 
 $(BUILD_DIR)/$(TARGET).elf: $(OBJECTS) $(LDSCRIPT) Makefile
@@ -85,4 +88,4 @@ size: $(BUILD_DIR)/$(TARGET).elf
 clean:
 	rm -rf $(BUILD_DIR)
 
--include $(wildcard $(BUILD_DIR)/*.d)
+-include $(OBJECTS:.o=.d)

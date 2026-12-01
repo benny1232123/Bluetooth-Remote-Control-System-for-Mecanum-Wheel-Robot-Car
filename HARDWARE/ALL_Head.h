@@ -36,6 +36,8 @@
 #include "../logic/link_monitor.h"
 #include "../logic/wit_frame.h"
 #include "../logic/qr_frame.h"
+#include "../logic/pid.h"
+#include "../logic/odometry.h"
 
 
 
