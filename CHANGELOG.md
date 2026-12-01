@@ -19,8 +19,9 @@
   已删除该行。这是仓库此前无法从源码直接构建的原因之一。
 
 ### Changed
-- 仓库体积从 47 MB 降至约 1 MB：移除 `OBJ/` 编译产物、`PROJECT/.cmsis` 缓存、
+- 工作区体积从约 46 MB 降至约 2.8 MB：移除 `OBJ/` 编译产物（31 MB）、`PROJECT/.cmsis` 缓存、
   `TOUCH.uvguix.*` / `uvgui.*` 个人配置、`TOUCH.map/htm/lst`、`.0000` 备份与零散 `.o` 文件。
+  注意 git 历史仍保留旧对象，已有克隆的体积不变；新克隆建议 `--depth 1`。
 - README 重写为双语，补充系统框图、控制参数、已知限制与 Roadmap。
 
 ### Known issues
