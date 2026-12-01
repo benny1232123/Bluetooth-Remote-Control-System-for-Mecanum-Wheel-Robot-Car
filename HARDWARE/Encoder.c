@@ -4,16 +4,16 @@ void Encoder_Init(void)
 {   
     
 /*   
-******F_L×óÇ°ÂÖ×Ó*****TIM4,
+******F_Lå·¦å‰è½®å­*****TIM4,
 PB6---->CH1 dir_B
 PB7---->CH2  dir_A
-******F_RÓÒÇ°ÂÖ×Ó*****TIM2,
+******F_Rå³å‰è½®å­*****TIM2,
 PA15---->CH1 dir_A First restore to IO port, then remap the pin
 PB3---->CH2  dir_B First restore to IO port, then remap the pin
-******B_RÓÒºóÂÖ×Ó*****TIM3,
+******B_Rå³åè½®å­*****TIM3,
 PA6---->CH1 dir_A
 PA7---->CH2 dir_B
-******B_L×óºóÂÖ×Ó*****TIM5,
+******B_Lå·¦åè½®å­*****TIM5,
 PA0---->CH1 dir_A
 PA1---->CH2 dir_B
 */
@@ -120,29 +120,29 @@ PA1---->CH2 dir_B
 }
 void Encoder_TIM2_Init(void)
 {
-	/******************************¿ªÆôÊ±ÖÓ*****************************/
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);//¿ªÆôÊ±ÖÓ
+	/******************************å¼€å¯æ—¶é’Ÿ*****************************/
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);//å¼€å¯æ—¶é’Ÿ
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2,ENABLE);
-	/*****************************¶¨Òå½á¹¹Ìå±äÁ¿******************************/
+	/*****************************å®šä¹‰ç»“æ„ä½“å˜é‡******************************/
 	GPIO_InitTypeDef GPIO_InitStruct;//GPIO
-	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStruct;//Ê±»ùµ¥Ôª
-	TIM_ICInitTypeDef TIM_ICInitStruct;//¶¨Ê±Æ÷ÊäÈë²¶»ñ
+	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStruct;//æ—¶åŸºå•å…ƒ
+	TIM_ICInitTypeDef TIM_ICInitStruct;//å®šæ—¶å™¨è¾“å…¥æ•è·
 
 	
 	GPIO_InitStruct.GPIO_Mode=GPIO_Mode_IN_FLOATING;
 	GPIO_InitStruct.GPIO_Pin=GPIO_Pin_2 |GPIO_Pin_3;
 	GPIO_Init(GPIOA,&GPIO_InitStruct);
 	
-	TIM_TimeBaseStructInit(&TIM_TimeBaseInitStruct);//³õÊ¼»¯¶¨Ê±Æ÷¡£
+	TIM_TimeBaseStructInit(&TIM_TimeBaseInitStruct);//åˆå§‹åŒ–å®šæ—¶å™¨ã€‚
 	TIM_TimeBaseInitStruct.TIM_ClockDivision=TIM_CKD_DIV1;
 	TIM_TimeBaseInitStruct.TIM_CounterMode=TIM_CounterMode_Up;
 	TIM_TimeBaseInitStruct.TIM_Period=65535;
 	TIM_TimeBaseInitStruct.TIM_Prescaler=0;
 	TIM_TimeBaseInit(TIM2,&TIM_TimeBaseInitStruct);
 	
-	TIM_EncoderInterfaceConfig(TIM2,TIM_EncoderMode_TI12,TIM_ICPolarity_Rising,TIM_ICPolarity_Rising);//ÅäÖÃ±àÂëÆ÷Ä£Ê½
+	TIM_EncoderInterfaceConfig(TIM2,TIM_EncoderMode_TI12,TIM_ICPolarity_Rising,TIM_ICPolarity_Rising);//é…ç½®ç¼–ç å™¨æ¨¡å¼
 	
-	TIM_ICStructInit(&TIM_ICInitStruct);//³õÊ¼»¯ÊäÈë²¶»ñ
+	TIM_ICStructInit(&TIM_ICInitStruct);//åˆå§‹åŒ–è¾“å…¥æ•è·
 	TIM_ICInitStruct.TIM_Channel=TIM_Channel_3;
 	TIM_ICInitStruct.TIM_ICFilter=10;
 	TIM_ICInit(TIM2,&TIM_ICInitStruct);
@@ -151,11 +151,11 @@ void Encoder_TIM2_Init(void)
 	TIM_ICInitStruct.TIM_ICFilter=10;
 	TIM_ICInit(TIM2,&TIM_ICInitStruct);
 	
-	TIM_ITConfig(TIM2,TIM_IT_Update,ENABLE);//ÅäÖÃÒç³ö¸üĞÂÖĞ¶Ï±êÖ¾Î»
+	TIM_ITConfig(TIM2,TIM_IT_Update,ENABLE);//é…ç½®æº¢å‡ºæ›´æ–°ä¸­æ–­æ ‡å¿—ä½
 	
-	TIM_SetCounter(TIM2,0);//ÇåÁã¶¨Ê±Æ÷¼ÆÊıÖµ
+	TIM_SetCounter(TIM2,0);//æ¸…é›¶å®šæ—¶å™¨è®¡æ•°å€¼
 	
-	TIM_Cmd(TIM2,ENABLE);//¿ªÆô¶¨Ê±Æ÷
+	TIM_Cmd(TIM2,ENABLE);//å¼€å¯å®šæ—¶å™¨
 }
 
 

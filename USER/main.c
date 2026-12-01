@@ -324,7 +324,7 @@ static void BT_ApplyCommand(uint8_t raw_cmd)
 
 int main(void)
 {	
-	SystemInit();//閸掓繂顫愰崠鏈C 鐠佸墽鐤嗙化鑽ょ埠娑撳顣舵稉?2MHZ
+	SystemInit();//鍒濆鍖朢CC 璁剧疆绯荤粺涓婚涓?2MHZ
 	delay_init();	     //瀵よ埖妞傞崚婵嗩潗閸?
 	LED_Init();
 	Encoder_Init();
@@ -337,7 +337,7 @@ int main(void)
 	Motor_Init();
 	Servo_Init();
 	
-	LCD_Init();	   //濞�
+	LCD_Init();	   //婵炴�
 	
 	
 	
@@ -358,19 +358,19 @@ int main(void)
 	Motor_parameter_Init();//閻㈠灚婧€閸欏倹鏆熼崚婵嗩潗閸?
 	
 	Emm_V5_En_Control(USART2, 1, 1, 0);uart2_str_T_count = 4;
-	delay_ms(500);                     //瀵よ埖妞俶s
+	delay_ms(500);                     //延时ms
 
 //鐠佸墽鐤嗛崶鐐烘祩閸欏倹鏆?
 //  Emm_V5_Origin_Modify_Params(USART2, 1, true, 2, 1, 100, 3500, 300, 1000, 60, false);
-//	delay_ms(1000);                     //瀵よ埖妞俶s
+//	delay_ms(1000);                     //延时ms
 
 //	Emm_V5_Origin_Trigger_Return(USART2, 1, 2, false);uart2_str_T_count = 10;
-//	delay_ms(500);                     //瀵よ埖妞俶s
+//	delay_ms(500);                     //延时ms
 
   Timer6_Init();
-	delay_ms(7);                     //瀵よ埖妞俶s
+	delay_ms(7);                     //延时ms
 	Timer7_Init();
-	delay_ms(1000);                     //瀵よ埖妞俶s
+	delay_ms(1000);                     //延时ms
 
 	// 启动后云台自动归位到70（同'i'指令）
 	Servo_turntable_target = 70;
@@ -501,7 +501,7 @@ int main(void)
 //				Servo_platform_duty --;
 //				Servo_turntable_duty --;
 				
-				my_car.stop_flag =!my_car.stop_flag;//閸嬫粏婧呴弽鍥х箶娴ｅ秶鐐曟潪顒婄礉閹貉冨煑鏉烇箒绶犻崥顖氫粻
+				my_car.stop_flag =!my_car.stop_flag;//停车标志位翻转，控制车辆启停
 //							Emm_V5_Pos_Control(USART2, 1, 8, 500, 0, 9000, false, false); //閹额剝鎹ｉ悥顏勭摍閿涘瞼娲伴崜宥勭秴缂?000
 //					Emm_V5_Pos_Control(USART2, 1, 0, 500, 0, 10000, false, false); //閺€鍙ョ瑓閻栴亜鐡欓敍宀€娲伴崜宥勭秴缂?0000
 
@@ -519,7 +519,7 @@ int main(void)
 
 void TIM7_IRQHandler(void)//10Hz,閿?.1s=100ms
 {
-	if (TIM_GetITStatus(TIM7, TIM_IT_Update) == SET)//濡偓閺岊櫄IM7閺囧瓨鏌婃稉顓熸焽閸欐垹鏁撶純顔荤秴
+	if (TIM_GetITStatus(TIM7, TIM_IT_Update) == SET)//妫€鏌IM7鏇存柊涓柇鍙戠敓缃綅
 	{
 				
 
@@ -705,45 +705,45 @@ void TIM7_IRQHandler(void)//10Hz,閿?.1s=100ms
 
 void TIM6_IRQHandler(void)//50Hz閿?.020s=2ms娑擃厽鏌?
 {
-	if (TIM_GetITStatus(TIM6, TIM_IT_Update) == SET)//濡偓閺岊櫄IM6閺囧瓨鏌婃稉顓熸焽閸欐垹鏁撶純顔荤秴
+	if (TIM_GetITStatus(TIM6, TIM_IT_Update) == SET)//妫€鏌IM6鏇存柊涓柇鍙戠敓缃綅
 	{
-			Encoder_FR =  +(int16_t)TIM_GetCounter(TIM4); //閸欏啿澧犳潪顔肩摍閿涘otor_1
-			Encoder_FL =  -(int16_t)TIM_GetCounter(TIM5); //瀹革箑澧犳潪顔肩摍閿涘otor_2
-			Encoder_BR =  +(int16_t)TIM_GetCounter(TIM2); //閸欏啿鎮楁潪顔肩摍閿涘otor_4
-			Encoder_BL =  +(int16_t)TIM_GetCounter(TIM3); //瀹革箑鎮楁潪顔肩摍閿涘otor_3
-					//鐠嬪啳鐦担璺ㄦ暏
+			Encoder_FR =  +(int16_t)TIM_GetCounter(TIM4); //右前轮子，motor_1
+			Encoder_FL =  -(int16_t)TIM_GetCounter(TIM5); //左前轮子，motor_2
+			Encoder_BR =  +(int16_t)TIM_GetCounter(TIM2); //右后轮子，motor_4
+			Encoder_BL =  +(int16_t)TIM_GetCounter(TIM3); //左后轮子，motor_3
+					//调试使用
 //			my_car.yaw = -90;  //瑜版挸澧犵憴鎺戝鐠у鈧?
 //			YAW = -90;
-//			my_car.target_yaw = -90;  //閺冨娴嗘潪锕侀煩
-//			Encoder_FR =  40; //閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			Encoder_FL =  40; //瀹革箑澧犳潪顔肩摍閿涘otor_2
-//			Encoder_BR =  40; //閸欏啿鎮楁潪顔肩摍閿涘otor_4
-//			Encoder_BL =  40; //瀹革箑鎮楁潪顔肩摍閿涘otor_3
+//			my_car.target_yaw = -90;  //旋转车身
+//			Encoder_FR =  40; //右前轮子，motor_1
+//			Encoder_FL =  40; //左前轮子，motor_2
+//			Encoder_BR =  40; //右后轮子，motor_4
+//			Encoder_BL =  40; //左后轮子，motor_3
 		
-//			Encoder_FR =  -40; //閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			Encoder_FL =  40; //瀹革箑澧犳潪顔肩摍閿涘otor_2
-//			Encoder_BR =  40; //閸欏啿鎮楁潪顔肩摍閿涘otor_4
-//			Encoder_BL =  -40; //瀹革箑鎮楁潪顔肩摍閿涘otor_3
+//			Encoder_FR =  -40; //右前轮子，motor_1
+//			Encoder_FL =  40; //左前轮子，motor_2
+//			Encoder_BR =  40; //右后轮子，motor_4
+//			Encoder_BL =  -40; //左后轮子，motor_3
 
 			TIM_SetCounter(TIM2, 0);
 			TIM_SetCounter(TIM3, 0);
 			TIM_SetCounter(TIM4, 0);
 			TIM_SetCounter(TIM5, 0);
 		
-		//閸ユ稐閲滈悽鍨簚閻ㄥ嫬绱戦悳顖涘付閸掕绱濈涵顔肩暰閸楃姷鈹栧В?
+		//鍥涗釜鐢垫満鐨勫紑鐜帶鍒讹紝纭畾鍗犵┖姣?
 		//鐎圭偟骞囬崶娑楅嚋閻㈠灚婧€閻ㄥ嫰妫撮悳顖涘付閸?闁喎瀹抽崡鏇氱秴鏉烆剚宕瞔m/s閿涘矁绶崗銉︽ЦPID閸欏倹鏆熼妴浣烘窗閺嶅洭鈧喎瀹抽妴浣哥秼閸撳秹鈧喎瀹?-閵嗗绶崙鐑樻Ц閸楃姷鈹栧В?
-		//妤癸箑鍘犵痪鍐差潒鏉烆噣鈧棜绻嶉崝銊ヮ劅閿涘澑y閸ф劖鐖ｇ化浼欑礆閸戣姤鏆熷ù瀣槸,鏉堟挸鍙嗛弰鐥竫\vy\vw-閵嗗绶崙鐑樻Ц閻╊喗鐖ｉ柅鐔峰
-		//妤癸箒鐤嗗锝堢箥閸斻劌顒熺憴锝囩暬閿涘苯鍤遍弫鐗堢ゴ鐠囨洩绱漬ow_VY=濮濓絻鈧苟ow_Vx=0
-		//x鏉炵繝缍呯純顔惧箚閿涙俺绶崗銉ョ秼閸撳秳缍呯純顔衡偓浣烘窗閺嶅洣缍呯純顔衡偓涓矷D閸欏倹鏆熼敍宀冪翻閸戠儤妲告禒鈧稊鍫窗Vx
-		//y鏉炵繝缍呯純顔惧箚閿涙俺绶崗銉ョ秼閸撳秳缍呯純顔衡偓浣烘窗閺嶅洣缍呯純顔衡偓涓矷D閸欏倹鏆熼敍宀冪翻閸戠儤妲告禒鈧稊鍫窗Vy
-		//鐟欐帒瀹抽梻顓犲箚閿涙俺绶崗銉ョ秼閸撳秷顫楁惔锔衡偓浣烘窗閺嶅洩顫楁惔锔衡偓涓矷D閸欏倹鏆熼敍宀冪翻閸戠儤妲告禒鈧稊鍫窗Vw
+		//楹﹀厠绾冲杞€嗚繍鍔ㄥ锛坸y鍧愭爣绯伙級鍑芥暟娴嬭瘯,杈撳叆鏄痸x\vy\vw-銆嬭緭鍑烘槸鐩爣閫熷害
+		//楹﹁疆姝ｈ繍鍔ㄥ瑙ｇ畻锛屽嚱鏁版祴璇曪紝now_VY=姝ｃ€乶ow_Vx=0
+		//x杞翠綅缃幆锛氳緭鍏ュ綋鍓嶄綅缃€佺洰鏍囦綅缃€丳ID鍙傛暟锛岃緭鍑烘槸浠€涔堬細Vx
+		//y杞翠綅缃幆锛氳緭鍏ュ綋鍓嶄綅缃€佺洰鏍囦綅缃€丳ID鍙傛暟锛岃緭鍑烘槸浠€涔堬細Vy
+		//瑙掑害闂幆锛氳緭鍏ュ綋鍓嶈搴︺€佺洰鏍囪搴︺€丳ID鍙傛暟锛岃緭鍑烘槸浠€涔堬細Vw
 		
-			encoder_count_get();//閼惧嘲褰囩紓鏍垳閸ｃ劎娈戦崐?
+			encoder_count_get();//鑾峰彇缂栫爜鍣ㄧ殑鍊?
 			
 			speed_translation(&my_car.motor_1);speed_translation(&my_car.motor_2);speed_translation(&my_car.motor_3);speed_translation(&my_car.motor_4);//鐠侊紕鐣绘潪顕€鈧?
 
-			//鏉烇箑娼楅弽鍥叡->閸︽澘娴橀崸鎰垼鏉炵_y閵嗕箍_x閵嗕苟ow_x閵嗕苟ow_y
-			RobotCalculate();//妤癸箒鐤嗗锝堢箥閸斻劌顒熺憴锝囩暬
+			//车坐标轴->地图坐标轴v_y、v_x、now_x、now_y
+			RobotCalculate();//麦轮正运动学解算
 			if (bt_drive_mode)
 			{
 				my_car.v_x = bt_vx;
@@ -785,27 +785,27 @@ void TIM6_IRQHandler(void)//50Hz閿?.020s=2ms娑擃厽鏌?
 	
 			}
 			mecanum(my_car.v_y, my_car.v_x, my_car.w);
-			//鐠嬪啳鐦担璺ㄦ暏
+			//调试使用
 			//Vy=濮濓絾鏆熼敍灞藉闂堛垼铔?
 //			my_car.motor_1.target_speed = 40;
 //			my_car.motor_2.target_speed = 40;
 //			my_car.motor_3.target_speed = 40;
 //			my_car.motor_4.target_speed = 40;
 				//VX=濮濓絾鏆熼敍灞藉礁鏉堢铔?
-//			my_car.motor_1.target_speed = -40;//閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			my_car.motor_2.target_speed = 40;//瀹革箑澧犳潪顔肩摍閿涘otor_2
-//			my_car.motor_3.target_speed = -40;//瀹革箑鎮楁潪顔肩摍閿涘otor_3
-//			my_car.motor_4.target_speed = 40;//閸欏啿鎮楁潪顔肩摍閿涘otor_4
+//			my_car.motor_1.target_speed = -40;//右前轮子，motor_1
+//			my_car.motor_2.target_speed = 40;//左前轮子，motor_2
+//			my_car.motor_3.target_speed = -40;//左后轮子，motor_3
+//			my_car.motor_4.target_speed = 40;//右后轮子，motor_4
 				//W=濮濓絾鏆熼敍宀勩€庨弮鍫曟嫛鏉?
-//			my_car.motor_1.target_speed = 40;//閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			my_car.motor_2.target_speed = 40;//瀹革箑澧犳潪顔肩摍閿涘otor_2
-//			my_car.motor_3.target_speed = -40;//瀹革箑鎮楁潪顔肩摍閿涘otor_3
-//			my_car.motor_4.target_speed = -40;//閸欏啿鎮楁潪顔肩摍閿涘otor_4
+//			my_car.motor_1.target_speed = 40;//右前轮子，motor_1
+//			my_car.motor_2.target_speed = 40;//左前轮子，motor_2
+//			my_car.motor_3.target_speed = -40;//左后轮子，motor_3
+//			my_car.motor_4.target_speed = -40;//右后轮子，motor_4
 			IncrementalPID_Calculate(&my_car.motor_1.s_pid, my_car.motor_1.target_speed, my_car.motor_1.speed);
 			IncrementalPID_Calculate(&my_car.motor_2.s_pid, my_car.motor_2.target_speed, my_car.motor_2.speed);
 			IncrementalPID_Calculate(&my_car.motor_3.s_pid, my_car.motor_3.target_speed, my_car.motor_3.speed);
 			IncrementalPID_Calculate(&my_car.motor_4.s_pid, my_car.motor_4.target_speed, my_car.motor_4.speed);
-			if(my_car.stop_flag == 1)   //閸嬫粏婧呮径鍕倞
+			if(my_car.stop_flag == 1)   //停车处理
 				{
 						my_car.motor_1.s_pid.Output = 0;
 						my_car.motor_2.s_pid.Output = 0;
@@ -823,21 +823,21 @@ void TIM6_IRQHandler(void)//50Hz閿?.020s=2ms娑擃厽鏌?
 			my_car.motor_3.PWM = my_car.motor_3.s_pid.Output;
 			my_car.motor_4.PWM = my_car.motor_4.s_pid.Output;			
 			
-			//鐠嬪啳鐦担璺ㄦ暏   Y濮濓綇绱濆鈧锕佽泲
-//			my_car.motor_2.PWM = 2000;//瀹革箑澧犳潪顔肩摍閿涘otor_2
-// 		  my_car.motor_1.PWM = 2000;//閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			my_car.motor_3.PWM = 2000;//瀹革箑鎮楁潪顔肩摍閿涘otor_3
-//			my_car.motor_4.PWM = 2000;//閸欏啿鎮楁潪顔肩摍閿涘otor_4
-			//閺冨娴嗘潪锕侀煩
-//			my_car.motor_2.PWM = 2100;//瀹革箑澧犳潪顔肩摍閿涘otor_2
-// 		  my_car.motor_1.PWM = 2100;//閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			my_car.motor_3.PWM = -2100;//瀹革箑鎮楁潪顔肩摍閿涘otor_3
-//			my_car.motor_4.PWM = -2100;//閸欏啿鎮楁潪顔肩摍閿涘otor_4
+			//璋冭瘯浣跨敤   Y姝ｏ紝寰€宸﹁蛋
+//			my_car.motor_2.PWM = 2000;//左前轮子，motor_2
+// 		  my_car.motor_1.PWM = 2000;//右前轮子，motor_1
+//			my_car.motor_3.PWM = 2000;//左后轮子，motor_3
+//			my_car.motor_4.PWM = 2000;//右后轮子，motor_4
+			//旋转车身
+//			my_car.motor_2.PWM = 2100;//左前轮子，motor_2
+// 		  my_car.motor_1.PWM = 2100;//右前轮子，motor_1
+//			my_car.motor_3.PWM = -2100;//左后轮子，motor_3
+//			my_car.motor_4.PWM = -2100;//右后轮子，motor_4
 			//X濮濓綇绱濆鈧崜宥夋桨鐠?
-//			my_car.motor_2.PWM = 2100;//瀹革箑澧犳潪顔肩摍閿涘otor_2
-// 		  my_car.motor_1.PWM = -2100;//閸欏啿澧犳潪顔肩摍閿涘otor_1
-//			my_car.motor_3.PWM = -2100;//瀹革箑鎮楁潪顔肩摍閿涘otor_3
-//			my_car.motor_4.PWM = 2100;//閸欏啿鎮楁潪顔肩摍閿涘otor_4
+//			my_car.motor_2.PWM = 2100;//左前轮子，motor_2
+// 		  my_car.motor_1.PWM = -2100;//右前轮子，motor_1
+//			my_car.motor_3.PWM = -2100;//左后轮子，motor_3
+//			my_car.motor_4.PWM = 2100;//右后轮子，motor_4
 
 			my_car.motor_2.PWM = constrain_float(my_car.motor_2.PWM, -motorFL_MAX, motorFL_MAX);
 			my_car.motor_1.PWM = constrain_float(my_car.motor_1.PWM, -motorFR_MAX, motorFR_MAX);
@@ -858,11 +858,11 @@ void TIM6_IRQHandler(void)//50Hz閿?.020s=2ms娑擃厽鏌?
 
 //			char txt[32];
 //			sprintf(txt, "V:%f\n",my_car.motor_1.speed);                    //鐏忓棗褰夐柌蹇擄綖閸忓懎鍩岀€涙顑佹稉鑼畱鐎电懓绨叉担宥囩枂閿涘苯鑻熺亸鍡楃摟缁楋缚瑕嗙€涙ɑ鏂侀崚鐨寈t[]娑?
-//			uart_write_string(UART5, (uint8_t*)txt);//閸氭垳瑕嗛崣锝呭絺闁焦鏆熼幑?
+//			uart_write_string(UART5, (uint8_t*)txt);//鍚戜覆鍙ｅ彂閫佹暟鎹?
 			
 			Servo_clip_SetAngle(Servo_clip_duty);		//婢剁懓鐡欓懜鍨簚鐠у鈧?
 			Servo_turntable_SetAngle(Servo_turntable_duty);  //鏉烆剛娲忛懜鍨簚鐠у鈧?
-			Servo_platform_SetAngle(Servo_platform_duty);//鐟佸懐澧块弬娆戞畱楠炲啿褰撮懜鍨簚
+			Servo_platform_SetAngle(Servo_platform_duty);//装物料的平台舵机
 			Button_Control_scan();
 		LED2=!LED2;
 		TIM_ClearITPendingBit(TIM6, TIM_IT_Update);//濞撳懘娅嶵IMx閺囧瓨鏌婃稉顓熸焽閺嶅洤绻?
@@ -872,9 +872,9 @@ void TIM6_IRQHandler(void)//50Hz閿?.020s=2ms娑擃厽鏌?
 void USART1_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張宥呭缁嬪绨?
 	{
 
-	if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)  //濡偓閺岊櫄IM7閺囧瓨鏌婃稉顓熸焽閸欐垹鏁撶純顔荤秴
+	if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)  //妫€鏌IM7鏇存柊涓柇鍙戠敓缃綅
 		{
-		   uart1_Res = USART_ReceiveData(USART1);	//鐠囪褰囬幒銉︽暪閸掓壆娈戦弫鐗堝祦
+		   uart1_Res = USART_ReceiveData(USART1);	//读取接收到的数据
 			#if !BT_USE_UART5
 			bt_cmd = uart1_Res;
 			bt_last_rx_tick = Timer7_count;
@@ -888,9 +888,9 @@ void USART1_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張�
 void USART2_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張宥呭缁嬪绨?
 	{
 
-	if(USART_GetITStatus(USART2, USART_IT_RXNE) != RESET)  //濡偓閺岊櫄IM7閺囧瓨鏌婃稉顓熸焽閸欐垹鏁撶純顔荤秴
+	if(USART_GetITStatus(USART2, USART_IT_RXNE) != RESET)  //妫€鏌IM7鏇存柊涓柇鍙戠敓缃綅
 		{
-		   uart2_Res = USART_ReceiveData(USART2);	//鐠囪褰囬幒銉︽暪閸掓壆娈戦弫鐗堝祦
+		   uart2_Res = USART_ReceiveData(USART2);	//读取接收到的数据
 				if (uart2_str_count < sizeof(uart2_str))
 					uart2_str[uart2_str_count] = uart2_Res;
 				if(uart2_str_count == uart2_str_T_count)
@@ -914,9 +914,9 @@ unsigned char HWT_ResCnt = 0;
 void USART3_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張宥呭缁嬪绨?
 	{
 
-	if(USART_GetITStatus(USART3, USART_IT_RXNE) != RESET)  //濡偓閺岊櫄IM7閺囧瓨鏌婃稉顓熸焽閸欐垹鏁撶純顔荤秴
+	if(USART_GetITStatus(USART3, USART_IT_RXNE) != RESET)  //妫€鏌IM7鏇存柊涓柇鍙戠敓缃綅
 		{
-		   uart3_Res = USART_ReceiveData(USART3);	//鐠囪褰囬幒銉︽暪閸掓壆娈戦弫鐗堝祦			
+		   uart3_Res = USART_ReceiveData(USART3);	//读取接收到的数据			
 		HWT_ResBuffer[HWT_ResCnt] = uart3_Res;
 			short yaw;	
 		  short w;
@@ -979,9 +979,9 @@ void UART4_IRQHandler(void)
 void UART5_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張宥呭缁嬪绨?
 {
 
-  if (USART_GetITStatus(UART5, USART_IT_RXNE) == SET)//濡偓閺岊櫄IM7閺囧瓨鏌婃稉顓熸焽閸欐垹鏁撶純顔荤秴
+  if (USART_GetITStatus(UART5, USART_IT_RXNE) == SET)//妫€鏌IM7鏇存柊涓柇鍙戠敓缃綅
 	{
-			uart5_Res = USART_ReceiveData(UART5);//鐠囪褰囬幒銉︽暪閸掓壆娈戦弫鐗堝祦
+			uart5_Res = USART_ReceiveData(UART5);//读取接收到的数据
 			#if BT_USE_UART5
 			bt_cmd = uart5_Res;
 			bt_last_rx_tick = Timer7_count;

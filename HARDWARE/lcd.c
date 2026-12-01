@@ -4,11 +4,11 @@
 #include "spi.h"
 
 	   
-//¹ÜÀíLCDÖØÒª²ÎÊý
-//Ä¬ÈÏÎªÊúÆÁ
+//ç®¡ç†LCDé‡è¦å‚æ•°
+//é»˜è®¤ä¸ºç«–å±
 _lcd_dev lcddev;
 
-//»­±ÊÑÕÉ«,±³¾°ÑÕÉ«
+//ç”»ç¬”é¢œè‰²,èƒŒæ™¯é¢œè‰²
 u16 POINT_COLOR = 0x0000,BACK_COLOR = 0xFFFF;  
 u16 DeviceCode;	 
 
@@ -94,7 +94,7 @@ void Lcd_WriteData_16Bit(u16 Data)
 ******************************************************************************/	
 void LCD_DrawPoint(u16 x,u16 y)
 {
-	LCD_SetCursor(x,y);//ÉèÖÃ¹â±êÎ»ÖÃ 
+	LCD_SetCursor(x,y);//è®¾ç½®å…‰æ ‡ä½ç½® 
 	Lcd_WriteData_16Bit(POINT_COLOR); 
 }
 
@@ -131,34 +131,34 @@ void LCD_Clear(u16 Color)
 void LCD_GPIOInit(void)
 {
 //	GPIO_InitTypeDef  GPIO_InitStructure;	      
-//	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOB ,ENABLE);	//Ê¹ÄÜGPIOBÊ±ÖÓ
+//	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOB ,ENABLE);	//ä½¿èƒ½GPIOBæ—¶é’Ÿ
 //	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_9| GPIO_Pin_10| GPIO_Pin_11| GPIO_Pin_12; //GPIOB9,10,11,12
 //	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-//	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //ÍÆÍìÊä³ö
-//	GPIO_Init(GPIOB, &GPIO_InitStructure);//³õÊ¼»¯
+//	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //æŽ¨æŒ½è¾“å‡º
+//	GPIO_Init(GPIOB, &GPIO_InitStructure);//åˆå§‹åŒ–
 
 //	GPIO_InitTypeDef  GPIO_InitStructure;	      
-//	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOD ,ENABLE);	//Ê¹ÄÜGPIOBÊ±ÖÓ
+//	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOD ,ENABLE);	//ä½¿èƒ½GPIOBæ—¶é’Ÿ
 //	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_9| GPIO_Pin_11| GPIO_Pin_13| GPIO_Pin_15; //GPIOB9,10,11,12
 //	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-//	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //ÍÆÍìÊä³ö
-//	GPIO_Init(GPIOD, &GPIO_InitStructure);//³õÊ¼»¯
+//	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //æŽ¨æŒ½è¾“å‡º
+//	GPIO_Init(GPIOD, &GPIO_InitStructure);//åˆå§‹åŒ–
 	
 		GPIO_InitTypeDef  GPIO_InitStructure;	      
-	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOF ,ENABLE);	//Ê¹ÄÜGPIOBÊ±ÖÓ
+	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOF ,ENABLE);	//ä½¿èƒ½GPIOBæ—¶é’Ÿ
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0| GPIO_Pin_2| GPIO_Pin_4| GPIO_Pin_6; //GPIOB9,10,11,12
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //ÍÆÍìÊä³ö
-	GPIO_Init(GPIOF, &GPIO_InitStructure);//³õÊ¼»¯
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //æŽ¨æŒ½è¾“å‡º
+	GPIO_Init(GPIOF, &GPIO_InitStructure);//åˆå§‹åŒ–
 	
 //			GPIO_InitTypeDef  GPIO_InitStructure;	      
-//	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOF ,ENABLE);	//Ê¹ÄÜGPIOBÊ±ÖÓ
+//	RCC_APB2PeriphClockCmd( RCC_APB2Periph_GPIOF ,ENABLE);	//ä½¿èƒ½GPIOBæ—¶é’Ÿ
 //	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1| GPIO_Pin_3| GPIO_Pin_5| GPIO_Pin_7; //GPIOB9,10,11,12
 //	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-//	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //ÍÆÍìÊä³ö
-//	GPIO_Init(GPIOF, &GPIO_InitStructure);//³õÊ¼»¯
+//	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;   //æŽ¨æŒ½è¾“å‡º
+//	GPIO_Init(GPIOF, &GPIO_InitStructure);//åˆå§‹åŒ–
 	
-	GPIO_SetBits(GPIOF,LCD_LED); //À­¸ßµçÆ½LED±³¹â
+	GPIO_SetBits(GPIOF,LCD_LED); //æ‹‰é«˜ç”µå¹³LEDèƒŒå…‰
 	
 }
 
@@ -186,10 +186,10 @@ void LCD_RESET(void)
 ******************************************************************************/	 	 
 void LCD_Init(void)
 {  
-	SPI2_Init(); //Ó²¼þSPI2³õÊ¼»¯
-	LCD_GPIOInit();//LCD GPIO³õÊ¼»¯										 
- 	LCD_RESET(); //LCD ¸´Î»
-//*************2.8inch ILI9341³õÊ¼»¯**********//	
+	SPI2_Init(); //ç¡¬ä»¶SPI2åˆå§‹åŒ–
+	LCD_GPIOInit();//LCD GPIOåˆå§‹åŒ–										 
+ 	LCD_RESET(); //LCD å¤ä½
+//*************2.8inch ILI9341åˆå§‹åŒ–**********//	
 	LCD_WR_REG(0xCF);  
 	LCD_WR_DATA(0x00); 
 	LCD_WR_DATA(0xC9); //C1 
@@ -283,8 +283,8 @@ void LCD_Init(void)
 	delay_ms(120);
 	LCD_WR_REG(0x29); //display on		
 
-  LCD_direction(USE_HORIZONTAL);//ÉèÖÃLCDÏÔÊ¾·½Ïò
-	LCD_Clear(WHITE);//ÇåÈ«ÆÁ°×É«
+  LCD_direction(USE_HORIZONTAL);//è®¾ç½®LCDæ˜¾ç¤ºæ–¹å‘
+	LCD_Clear(WHITE);//æ¸…å…¨å±ç™½è‰²
 }
  
 /*****************************************************************************
@@ -311,7 +311,7 @@ void LCD_SetWindows(u16 xStar, u16 yStar,u16 xEnd,u16 yEnd)
 	LCD_WR_DATA(yEnd>>8);
 	LCD_WR_DATA(0x00FF&yEnd);
 
-	LCD_WriteRAM_Prepare();	//¿ªÊ¼Ð´ÈëGRAM			
+	LCD_WriteRAM_Prepare();	//å¼€å§‹å†™å…¥GRAM			
 }   
 
 /*****************************************************************************

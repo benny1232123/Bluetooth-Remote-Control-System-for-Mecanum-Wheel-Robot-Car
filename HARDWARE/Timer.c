@@ -3,17 +3,17 @@ uint32_t Timer7_count = 0;
 
 void Timer6_Init(void)
 {
-	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM6, ENABLE);//Ê±ÖÓÊ¹ÄÜ
+	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM6, ENABLE);//æ—¶é’Ÿä½¿èƒ½
 	
 	TIM_InternalClockConfig(TIM6);
 	
 	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;
-	TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1; //ÉèÖÃÊ±ÖÓ·Ö¸î:TDTS = Tck_tim
-	TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up;//TIMÏòÉÏ¼ÆÊıÄ£Ê½
-	TIM_TimeBaseInitStructure.TIM_Period = 1000 - 1;//ÉèÖÃÔÚÏÂÒ»¸ö¸üĞÂÊÂ¼ş×°Èë»î¶¯µÄ×Ô¶¯ÖØ×°ÔØ¼Ä´æÆ÷ÖÜÆÚµÄÖµ200Hz£¬0.005s
-	TIM_TimeBaseInitStructure.TIM_Prescaler = 720 - 1;  //ÉèÖÃÓÃÀ´×÷ÎªTIMxÊ±ÖÓÆµÂÊ³ıÊıµÄÔ¤·ÖÆµÖµ
+	TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1; //è®¾ç½®æ—¶é’Ÿåˆ†å‰²:TDTS = Tck_tim
+	TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up;//TIMå‘ä¸Šè®¡æ•°æ¨¡å¼
+	TIM_TimeBaseInitStructure.TIM_Period = 1000 - 1;//è®¾ç½®åœ¨ä¸‹ä¸€ä¸ªæ›´æ–°äº‹ä»¶è£…å…¥æ´»åŠ¨çš„è‡ªåŠ¨é‡è£…è½½å¯„å­˜å™¨å‘¨æœŸçš„å€¼200Hzï¼Œ0.005s
+	TIM_TimeBaseInitStructure.TIM_Prescaler = 720 - 1;  //è®¾ç½®ç”¨æ¥ä½œä¸ºTIMxæ—¶é’Ÿé¢‘ç‡é™¤æ•°çš„é¢„åˆ†é¢‘å€¼
 	TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;
-	TIM_TimeBaseInit(TIM6, &TIM_TimeBaseInitStructure); //¸ù¾İÖ¸¶¨µÄ²ÎÊı³õÊ¼»¯TIMxµÄÊ±¼ä»ùÊıµ¥Î»
+	TIM_TimeBaseInit(TIM6, &TIM_TimeBaseInitStructure); //æ ¹æ®æŒ‡å®šçš„å‚æ•°åˆå§‹åŒ–TIMxçš„æ—¶é—´åŸºæ•°å•ä½
 	
 	TIM_ClearFlag(TIM6, TIM_FLAG_Update);
 	TIM_ITConfig(TIM6, TIM_IT_Update, ENABLE);
@@ -21,27 +21,27 @@ void Timer6_Init(void)
 	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
 	
 	NVIC_InitTypeDef NVIC_InitStructure;
-	NVIC_InitStructure.NVIC_IRQChannel = TIM6_IRQn;//TIM6ÖĞ¶Ï
-	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;//IRQÍ¨µÀ±»Ê¹ÄÜ
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3;//ÏÈÕ¼ÓÅÏÈ¼¶2¼¶
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 2;//´ÓÓÅÏÈ¼¶1¼¶
-	NVIC_Init(&NVIC_InitStructure);//³õÊ¼»¯NVIC¼Ä´æÆ÷
-	TIM_Cmd(TIM6, ENABLE);//Ê¹ÄÜTIMx	
+	NVIC_InitStructure.NVIC_IRQChannel = TIM6_IRQn;//TIM6ä¸­æ–­
+	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;//IRQé€šé“è¢«ä½¿èƒ½
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3;//å…ˆå ä¼˜å…ˆçº§2çº§
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 2;//ä»ä¼˜å…ˆçº§1çº§
+	NVIC_Init(&NVIC_InitStructure);//åˆå§‹åŒ–NVICå¯„å­˜å™¨
+	TIM_Cmd(TIM6, ENABLE);//ä½¿èƒ½TIMx	
 }
 
 void Timer7_Init(void)
 {
-	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM7, ENABLE);//Ê±ÖÓÊ¹ÄÜ
+	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM7, ENABLE);//æ—¶é’Ÿä½¿èƒ½
 	
 	TIM_InternalClockConfig(TIM7);
 	
 	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;
-	TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1; //ÉèÖÃÊ±ÖÓ·Ö¸î:TDTS = Tck_tim
-	TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up;//TIMÏòÉÏ¼ÆÊıÄ£Ê½
-	TIM_TimeBaseInitStructure.TIM_Period = 10000 - 1;//ÉèÖÃÔÚÏÂÒ»¸ö¸üĞÂÊÂ¼ş×°Èë»î¶¯µÄ×Ô¶¯ÖØ×°ÔØ¼Ä´æÆ÷ÖÜÆÚµÄÖµ10Hz,£¬0.1s
-	TIM_TimeBaseInitStructure.TIM_Prescaler = 720 - 1;  //ÉèÖÃÓÃÀ´×÷ÎªTIMxÊ±ÖÓÆµÂÊ³ıÊıµÄÔ¤·ÖÆµÖµ
+	TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1; //è®¾ç½®æ—¶é’Ÿåˆ†å‰²:TDTS = Tck_tim
+	TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up;//TIMå‘ä¸Šè®¡æ•°æ¨¡å¼
+	TIM_TimeBaseInitStructure.TIM_Period = 10000 - 1;//è®¾ç½®åœ¨ä¸‹ä¸€ä¸ªæ›´æ–°äº‹ä»¶è£…å…¥æ´»åŠ¨çš„è‡ªåŠ¨é‡è£…è½½å¯„å­˜å™¨å‘¨æœŸçš„å€¼10Hz,ï¼Œ0.1s
+	TIM_TimeBaseInitStructure.TIM_Prescaler = 720 - 1;  //è®¾ç½®ç”¨æ¥ä½œä¸ºTIMxæ—¶é’Ÿé¢‘ç‡é™¤æ•°çš„é¢„åˆ†é¢‘å€¼
 	TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;
-	TIM_TimeBaseInit(TIM7, &TIM_TimeBaseInitStructure); //¸ù¾İÖ¸¶¨µÄ²ÎÊı³õÊ¼»¯TIMxµÄÊ±¼ä»ùÊıµ¥Î»
+	TIM_TimeBaseInit(TIM7, &TIM_TimeBaseInitStructure); //æ ¹æ®æŒ‡å®šçš„å‚æ•°åˆå§‹åŒ–TIMxçš„æ—¶é—´åŸºæ•°å•ä½
 	
 	TIM_ClearFlag(TIM7, TIM_FLAG_Update);
 	TIM_ITConfig(TIM7, TIM_IT_Update, ENABLE);
@@ -49,12 +49,12 @@ void Timer7_Init(void)
 	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
 	
 	NVIC_InitTypeDef NVIC_InitStructure;
-	NVIC_InitStructure.NVIC_IRQChannel = TIM7_IRQn;//TIM6ÖĞ¶Ï
-	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;//IRQÍ¨µÀ±»Ê¹ÄÜ
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 5;//ÏÈÕ¼ÓÅÏÈ¼¶2¼¶
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 4;//´ÓÓÅÏÈ¼¶1¼¶
-	NVIC_Init(&NVIC_InitStructure);//³õÊ¼»¯NVIC¼Ä´æÆ÷
-	TIM_Cmd(TIM7, ENABLE);//Ê¹ÄÜTIMx	
+	NVIC_InitStructure.NVIC_IRQChannel = TIM7_IRQn;//TIM6ä¸­æ–­
+	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;//IRQé€šé“è¢«ä½¿èƒ½
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 5;//å…ˆå ä¼˜å…ˆçº§2çº§
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 4;//ä»ä¼˜å…ˆçº§1çº§
+	NVIC_Init(&NVIC_InitStructure);//åˆå§‹åŒ–NVICå¯„å­˜å™¨
+	TIM_Cmd(TIM7, ENABLE);//ä½¿èƒ½TIMx	
 }
 
 

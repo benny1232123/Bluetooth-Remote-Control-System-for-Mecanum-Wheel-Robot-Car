@@ -11,10 +11,10 @@
 ******************************************************************************/
 u8 SPI_WriteByte(SPI_TypeDef* SPIx,u8 Byte)
 {
-	while((SPIx->SR&SPI_I2S_FLAG_TXE)==RESET);		//µÈ´ý·¢ËÍÇø¿Õ	  
-	SPIx->DR=Byte;	 	//·¢ËÍÒ»¸öbyte   
-	while((SPIx->SR&SPI_I2S_FLAG_RXNE)==RESET);//µÈ´ý½ÓÊÕÍêÒ»¸öbyte  
-	return SPIx->DR;          	     //·µ»ØÊÕµ½µÄÊý¾Ý			
+	while((SPIx->SR&SPI_I2S_FLAG_TXE)==RESET);		//ç­‰å¾…å‘é€åŒºç©º	  
+	SPIx->DR=Byte;	 	//å‘é€ä¸€ä¸ªbyte   
+	while((SPIx->SR&SPI_I2S_FLAG_RXNE)==RESET);//ç­‰å¾…æŽ¥æ”¶å®Œä¸€ä¸ªbyte  
+	return SPIx->DR;          	     //è¿”å›žæ”¶åˆ°çš„æ•°æ®			
 } 
 
 /*****************************************************************************
@@ -29,15 +29,15 @@ u8 SPI_WriteByte(SPI_TypeDef* SPIx,u8 Byte)
 void SPI_SetSpeed(SPI_TypeDef* SPIx,u8 SpeedSet)
 {
 	SPIx->CR1&=0XFFC7;
-	if(SpeedSet==1)//¸ßËÙ
+	if(SpeedSet==1)//é«˜é€Ÿ
 	{
 		SPIx->CR1|=SPI_BaudRatePrescaler_2;//Fsck=Fpclk/2	
 	}
-	else//µÍËÙ
+	else//ä½Žé€Ÿ
 	{
 		SPIx->CR1|=SPI_BaudRatePrescaler_32; //Fsck=Fpclk/32
 	}
-	SPIx->CR1|=1<<6; //SPIÉè±¸Ê¹ÄÜ
+	SPIx->CR1|=1<<6; //SPIè®¾å¤‡ä½¿èƒ½
 } 
 
 /*****************************************************************************
@@ -52,7 +52,7 @@ void SPI2_Init(void)
 	SPI_InitTypeDef  SPI_InitStructure;
 	GPIO_InitTypeDef GPIO_InitStructure;
 	 
-	//ÅäÖÃSPI2¹Ü½Å
+	//é…ç½®SPI2ç®¡è„š
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO|RCC_APB2Periph_GPIOB, ENABLE);
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_13 | GPIO_Pin_15;
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
@@ -64,7 +64,7 @@ void SPI2_Init(void)
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;  
 	GPIO_Init(GPIOB, &GPIO_InitStructure);  
 	
-	//SPI2ÅäÖÃÑ¡Ïî
+	//SPI2é…ç½®é€‰é¡¹
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_SPI2 ,ENABLE);
 	   
 	SPI_InitStructure.SPI_Direction = SPI_Direction_2Lines_FullDuplex;
@@ -78,6 +78,6 @@ void SPI2_Init(void)
 	SPI_InitStructure.SPI_CRCPolynomial = 7;
 	SPI_Init(SPI2, &SPI_InitStructure);
 
-	//Ê¹ÄÜSPI2
+	//ä½¿èƒ½SPI2
 	SPI_Cmd(SPI2, ENABLE);   
 }

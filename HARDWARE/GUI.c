@@ -15,7 +15,7 @@
 ********************************************************************/
 void GUI_DrawPoint(u16 x,u16 y,u16 color)
 {
-	LCD_SetCursor(x,y);//ÉèÖÃ¹â±êÎ»ÖÃ 
+	LCD_SetCursor(x,y);//è®¾ç½®å…‰æ ‡ä½ç½® 
 	Lcd_WriteData_16Bit(color); 
 }
 
@@ -33,15 +33,15 @@ void GUI_DrawPoint(u16 x,u16 y,u16 color)
 void LCD_Fill(u16 sx,u16 sy,u16 ex,u16 ey,u16 color)
 {  	
 	u16 i,j;			
-	u16 width=ex-sx+1; 		//µÃµ½Ìî³äµÄ¿í¶È
-	u16 height=ey-sy+1;		//¸ß¶È
-	LCD_SetWindows(sx,sy,ex,ey);//ÉèÖÃÏÔÊ¾´°¿Ú
+	u16 width=ex-sx+1; 		//å¾—åˆ°å¡«å……çš„å®½åº¦
+	u16 height=ey-sy+1;		//é«˜åº¦
+	LCD_SetWindows(sx,sy,ex,ey);//è®¾ç½®æ˜¾ç¤ºçª—å£
 	for(i=0;i<height;i++)
 	{
 		for(j=0;j<width;j++)
-		Lcd_WriteData_16Bit(color);	//Ğ´ÈëÊı¾İ 	 
+		Lcd_WriteData_16Bit(color);	//å†™å…¥æ•°æ® 	 
 	}
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÉèÖÃÎªÈ«ÆÁ
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£è®¾ç½®ä¸ºå…¨å±
 }
 
 /*******************************************************************
@@ -60,21 +60,21 @@ void LCD_DrawLine(u16 x1, u16 y1, u16 x2, u16 y2)
 	int xerr=0,yerr=0,delta_x,delta_y,distance; 
 	int incx,incy,uRow,uCol; 
 
-	delta_x=x2-x1; //¼ÆËã×ø±êÔöÁ¿ 
+	delta_x=x2-x1; //è®¡ç®—åæ ‡å¢é‡ 
 	delta_y=y2-y1; 
 	uRow=x1; 
 	uCol=y1; 
-	if(delta_x>0)incx=1; //ÉèÖÃµ¥²½·½Ïò 
-	else if(delta_x==0)incx=0;//´¹Ö±Ïß 
+	if(delta_x>0)incx=1; //è®¾ç½®å•æ­¥æ–¹å‘ 
+	else if(delta_x==0)incx=0;//å‚ç›´çº¿ 
 	else {incx=-1;delta_x=-delta_x;} 
 	if(delta_y>0)incy=1; 
-	else if(delta_y==0)incy=0;//Ë®Æ½Ïß 
+	else if(delta_y==0)incy=0;//æ°´å¹³çº¿ 
 	else{incy=-1;delta_y=-delta_y;} 
-	if( delta_x>delta_y)distance=delta_x; //Ñ¡È¡»ù±¾ÔöÁ¿×ø±êÖá 
+	if( delta_x>delta_y)distance=delta_x; //é€‰å–åŸºæœ¬å¢é‡åæ ‡è½´ 
 	else distance=delta_y; 
-	for(t=0;t<=distance+1;t++ )//»­ÏßÊä³ö 
+	for(t=0;t<=distance+1;t++ )//ç”»çº¿è¾“å‡º 
 	{  
-		LCD_DrawPoint(uRow,uCol);//»­µã 
+		LCD_DrawPoint(uRow,uCol);//ç”»ç‚¹ 
 		xerr+=delta_x ; 
 		yerr+=delta_y ; 
 		if(xerr>distance) 
@@ -172,7 +172,7 @@ void gui_circle(int xc, int yc,u16 c,int r, int fill)
 
 	if (fill) 
 	{
-		// Èç¹ûÌî³ä£¨»­ÊµĞÄÔ²£©
+		// å¦‚æœå¡«å……ï¼ˆç”»å®å¿ƒåœ†ï¼‰
 		while (x <= y) {
 			for (yi = x; yi <= y; yi++)
 				_draw_circle_8(xc, yc, x, yi, c);
@@ -187,7 +187,7 @@ void gui_circle(int xc, int yc,u16 c,int r, int fill)
 		}
 	} else 
 	{
-		// Èç¹û²»Ìî³ä£¨»­¿ÕĞÄÔ²£©
+		// å¦‚æœä¸å¡«å……ï¼ˆç”»ç©ºå¿ƒåœ†ï¼‰
 		while (x <= y) {
 			_draw_circle_8(xc, yc, x, y, c);
 			if (d < 0) {
@@ -345,14 +345,14 @@ void LCD_ShowChar(u16 x,u16 y,u16 fc, u16 bc, u8 num,u8 size,u8 mode)
     u8 pos,t;
 	u16 colortemp=POINT_COLOR;      
 		   
-	num=num-' ';//µÃµ½Æ«ÒÆºóµÄÖµ
-	LCD_SetWindows(x,y,x+size/2-1,y+size-1);//ÉèÖÃµ¥¸öÎÄ×ÖÏÔÊ¾´°¿Ú
-	if(!mode) //·Çµş¼Ó·½Ê½
+	num=num-' ';//å¾—åˆ°åç§»åçš„å€¼
+	LCD_SetWindows(x,y,x+size/2-1,y+size-1);//è®¾ç½®å•ä¸ªæ–‡å­—æ˜¾ç¤ºçª—å£
+	if(!mode) //éå åŠ æ–¹å¼
 	{		
 		for(pos=0;pos<size;pos++)
 		{
-			if(size==12)temp=asc2_1206[num][pos];//µ÷ÓÃ1206×ÖÌå
-			else temp=asc2_1608[num][pos];		 //µ÷ÓÃ1608×ÖÌå
+			if(size==12)temp=asc2_1206[num][pos];//è°ƒç”¨1206å­—ä½“
+			else temp=asc2_1608[num][pos];		 //è°ƒç”¨1608å­—ä½“
 			for(t=0;t<size/2;t++)
 		    {                 
 		        if(temp&0x01)Lcd_WriteData_16Bit(fc); 
@@ -362,22 +362,22 @@ void LCD_ShowChar(u16 x,u16 y,u16 fc, u16 bc, u8 num,u8 size,u8 mode)
 		    }
 			
 		}	
-	}else//µş¼Ó·½Ê½
+	}else//å åŠ æ–¹å¼
 	{
 		for(pos=0;pos<size;pos++)
 		{
-			if(size==12)temp=asc2_1206[num][pos];//µ÷ÓÃ1206×ÖÌå
-			else temp=asc2_1608[num][pos];		 //µ÷ÓÃ1608×ÖÌå
+			if(size==12)temp=asc2_1206[num][pos];//è°ƒç”¨1206å­—ä½“
+			else temp=asc2_1608[num][pos];		 //è°ƒç”¨1608å­—ä½“
 			for(t=0;t<size/2;t++)
 		    {   
 				POINT_COLOR=fc;              
-		        if(temp&0x01)LCD_DrawPoint(x+t,y+pos);//»­Ò»¸öµã    
+		        if(temp&0x01)LCD_DrawPoint(x+t,y+pos);//ç”»ä¸€ä¸ªç‚¹    
 		        temp>>=1; 
 		    }
 		}
 	}
 	POINT_COLOR=colortemp;	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ    	   	 	  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±    	   	 	  
 }
 
 /*****************************************************************************
@@ -393,7 +393,7 @@ void LCD_ShowChar(u16 x,u16 y,u16 fc, u16 bc, u8 num,u8 size,u8 mode)
 ******************************************************************************/   	  
 void LCD_ShowString(u16 x,u16 y,u8 size,u8 *p,u8 mode)
 {         
-    while((*p<='~')&&(*p>=' '))//ÅĞ¶ÏÊÇ²»ÊÇ·Ç·¨×Ö·û!
+    while((*p<='~')&&(*p>=' '))//åˆ¤æ–­æ˜¯ä¸æ˜¯éæ³•å­—ç¬¦!
     {   
 		if(x>(lcddev.width-1)||y>(lcddev.height-1)) 
 		return;     
@@ -467,7 +467,7 @@ void GUI_DrawFont16(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 	u16 k;
 	u16 HZnum;
 	u16 x0=x;
-	HZnum=sizeof(tfont16)/sizeof(typFNT_GB16);	//×Ô¶¯Í³¼Æºº×ÖÊıÄ¿
+	HZnum=sizeof(tfont16)/sizeof(typFNT_GB16);	//è‡ªåŠ¨ç»Ÿè®¡æ±‰å­—æ•°ç›®
 	
 			
 	for (k=0;k<HZnum;k++) 
@@ -478,7 +478,7 @@ void GUI_DrawFont16(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 		    {
 				for(j=0;j<8;j++)
 		    	{	
-					if(!mode) //·Çµş¼Ó·½Ê½
+					if(!mode) //éå åŠ æ–¹å¼
 					{
 						if(tfont16[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 						else Lcd_WriteData_16Bit(bc);
@@ -486,7 +486,7 @@ void GUI_DrawFont16(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 					else
 					{
 						POINT_COLOR=fc;
-						if(tfont16[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+						if(tfont16[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 						x++;
 						if((x-x0)==16)
 						{
@@ -502,10 +502,10 @@ void GUI_DrawFont16(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 			
 			
 		}				  	
-		continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+		continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 	}
 
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 } 
 
 /*****************************************************************************
@@ -526,7 +526,7 @@ void GUI_DrawFont24(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 	u16 k;
 	u16 HZnum;
 	u16 x0=x;
-	HZnum=sizeof(tfont24)/sizeof(typFNT_GB24);	//×Ô¶¯Í³¼Æºº×ÖÊıÄ¿
+	HZnum=sizeof(tfont24)/sizeof(typFNT_GB24);	//è‡ªåŠ¨ç»Ÿè®¡æ±‰å­—æ•°ç›®
 		
 			for (k=0;k<HZnum;k++) 
 			{
@@ -536,7 +536,7 @@ void GUI_DrawFont24(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 				    {
 							for(j=0;j<8;j++)
 							{
-								if(!mode) //·Çµş¼Ó·½Ê½
+								if(!mode) //éå åŠ æ–¹å¼
 								{
 									if(tfont24[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 									else Lcd_WriteData_16Bit(bc);
@@ -544,7 +544,7 @@ void GUI_DrawFont24(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 							else
 							{
 								POINT_COLOR=fc;
-								if(tfont24[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+								if(tfont24[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 								x++;
 								if((x-x0)==24)
 								{
@@ -558,10 +558,10 @@ void GUI_DrawFont24(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 					
 					
 				}				  	
-				continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+				continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 			}
 
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 }
 
 /*****************************************************************************
@@ -582,7 +582,7 @@ void GUI_DrawFont32(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 	u16 k;
 	u16 HZnum;
 	u16 x0=x;
-	HZnum=sizeof(tfont32)/sizeof(typFNT_GB32);	//×Ô¶¯Í³¼Æºº×ÖÊıÄ¿
+	HZnum=sizeof(tfont32)/sizeof(typFNT_GB32);	//è‡ªåŠ¨ç»Ÿè®¡æ±‰å­—æ•°ç›®
 	for (k=0;k<HZnum;k++) 
 			{
 			  if ((tfont32[k].Index[0]==*(s))&&(tfont32[k].Index[1]==*(s+1)))
@@ -591,7 +591,7 @@ void GUI_DrawFont32(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 				    {
 						for(j=0;j<8;j++)
 				    	{
-							if(!mode) //·Çµş¼Ó·½Ê½
+							if(!mode) //éå åŠ æ–¹å¼
 							{
 								if(tfont32[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 								else Lcd_WriteData_16Bit(bc);
@@ -599,7 +599,7 @@ void GUI_DrawFont32(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 							else
 							{
 								POINT_COLOR=fc;
-								if(tfont32[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+								if(tfont32[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 								x++;
 								if((x-x0)==32)
 								{
@@ -613,10 +613,10 @@ void GUI_DrawFont32(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 					
 					
 				}				  	
-				continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+				continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 			}
 	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 } 
 
 /*****************************************************************************
@@ -635,17 +635,17 @@ void GUI_DrawFont32(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 void Show_Str(u16 x, u16 y, u16 fc, u16 bc, u8 *str,u8 size,u8 mode)
 {					
 	u16 x0=x;							  	  
-  	u8 bHz=0;     //×Ö·û»òÕßÖĞÎÄ 
-    while(*str!=0)//Êı¾İÎ´½áÊø
+  	u8 bHz=0;     //å­—ç¬¦æˆ–è€…ä¸­æ–‡ 
+    while(*str!=0)//æ•°æ®æœªç»“æŸ
     { 
         if(!bHz)
         {
 			if(x>(lcddev.width-size/2)||y>(lcddev.height-size)) 
 			return; 
-	        if(*str>0x80)bHz=1;//ÖĞÎÄ 
-	        else              //×Ö·û
+	        if(*str>0x80)bHz=1;//ä¸­æ–‡ 
+	        else              //å­—ç¬¦
 	        {          
-		        if(*str==0x0D)//»»ĞĞ·ûºÅ
+		        if(*str==0x0D)//æ¢è¡Œç¬¦å·
 		        {         
 		            y+=size;
 					x=x0;
@@ -653,25 +653,25 @@ void Show_Str(u16 x, u16 y, u16 fc, u16 bc, u8 *str,u8 size,u8 mode)
 		        }  
 		        else
 				{
-					if(size>16)//×Ö¿âÖĞÃ»ÓĞ¼¯³É12X24 16X32µÄÓ¢ÎÄ×ÖÌå,ÓÃ8X16´úÌæ
+					if(size>16)//å­—åº“ä¸­æ²¡æœ‰é›†æˆ12X24 16X32çš„è‹±æ–‡å­—ä½“,ç”¨8X16ä»£æ›¿
 					{  
 					LCD_ShowChar(x,y,fc,bc,*str,16,mode);
-					x+=8; //×Ö·û,ÎªÈ«×ÖµÄÒ»°ë 
+					x+=8; //å­—ç¬¦,ä¸ºå…¨å­—çš„ä¸€åŠ 
 					}
 					else
 					{
 					LCD_ShowChar(x,y,fc,bc,*str,size,mode);
-					x+=size/2; //×Ö·û,ÎªÈ«×ÖµÄÒ»°ë 
+					x+=size/2; //å­—ç¬¦,ä¸ºå…¨å­—çš„ä¸€åŠ 
 					}
 				} 
 				str++; 
 		        
 	        }
-        }else//ÖĞÎÄ 
+        }else//ä¸­æ–‡ 
         {   
 			if(x>(lcddev.width-size)||y>(lcddev.height-size)) 
 			return;  
-            bHz=0;//ÓĞºº×Ö¿â   
+            bHz=0;//æœ‰æ±‰å­—åº“   
 			if(size==64)
 			GUI_DrawFont64(x,y,fc,bc,str,mode);	 	
 			if(size==32)
@@ -682,7 +682,7 @@ void Show_Str(u16 x, u16 y, u16 fc, u16 bc, u8 *str,u8 size,u8 mode)
 			GUI_DrawFont16(x,y,fc,bc,str,mode);
 				
 	        str+=2; 
-	        x+=size;//ÏÂÒ»¸öºº×ÖÆ«ÒÆ	    
+	        x+=size;//ä¸‹ä¸€ä¸ªæ±‰å­—åç§»	    
         }						 
     }   
 }
@@ -716,18 +716,18 @@ void Gui_StrCenter(u16 x, u16 y, u16 fc, u16 bc, u8 *str,u8 size,u8 mode)
 								p:the start address of image array
  * @retvalue   :None
 ******************************************************************************/ 
-void Gui_Drawbmp16(u16 x,u16 y,const unsigned char *p) //ÏÔÊ¾40*40 QQÍ¼Æ¬
+void Gui_Drawbmp16(u16 x,u16 y,const unsigned char *p) //æ˜¾ç¤º40*40 QQå›¾ç‰‡
 {
   	int i; 
 	unsigned char picH,picL; 
-	LCD_SetWindows(x,y,x+40-1,y+40-1);//´°¿ÚÉèÖÃ
+	LCD_SetWindows(x,y,x+40-1,y+40-1);//çª—å£è®¾ç½®
     for(i=0;i<40*40;i++)
 	{	
-	 	picL=*(p+i*2);	//Êı¾İµÍÎ»ÔÚÇ°
+	 	picL=*(p+i*2);	//æ•°æ®ä½ä½åœ¨å‰
 		picH=*(p+i*2+1);				
 		Lcd_WriteData_16Bit(picH<<8|picL);  						
 	}	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´ÏÔÊ¾´°¿ÚÎªÈ«ÆÁ	
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤æ˜¾ç¤ºçª—å£ä¸ºå…¨å±	
 }
 
 void GUI_DrawFont64(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
@@ -736,7 +736,7 @@ void GUI_DrawFont64(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 	u16 k;
 	u16 HZnum;
 	u16 x0=x;
-	HZnum=sizeof(tfont64)/sizeof(typFNT_GB64);	//×Ô¶¯Í³¼Æºº×ÖÊıÄ¿
+	HZnum=sizeof(tfont64)/sizeof(typFNT_GB64);	//è‡ªåŠ¨ç»Ÿè®¡æ±‰å­—æ•°ç›®
 	for (k=0;k<HZnum;k++) 
 			{
 			  if ((tfont64[k].Index[0]==*(s))&&(tfont64[k].Index[1]==*(s+1)))
@@ -745,7 +745,7 @@ void GUI_DrawFont64(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 				    {
 						for(j=0;j<8;j++)
 				    	{
-							if(!mode) //·Çµş¼Ó·½Ê½
+							if(!mode) //éå åŠ æ–¹å¼
 							{
 								if(tfont64[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 								else Lcd_WriteData_16Bit(bc);
@@ -753,7 +753,7 @@ void GUI_DrawFont64(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 							else
 							{
 								POINT_COLOR=fc;
-								if(tfont64[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+								if(tfont64[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 								x++;
 								if((x-x0)==64)
 								{
@@ -767,10 +767,10 @@ void GUI_DrawFont64(u16 x, u16 y, u16 fc, u16 bc, u8 *s,u8 mode)
 					
 					
 				}				  	
-				continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+				continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 			}
 	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 } 
 void GUI_DrawFont64_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 {
@@ -781,7 +781,7 @@ void GUI_DrawFont64_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 	{
 	for(j=0;j<8;j++)
 		{
-			if(!mode) //·Çµş¼Ó·½Ê½
+			if(!mode) //éå åŠ æ–¹å¼
 			{
 				if(tfont64[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 				else Lcd_WriteData_16Bit(bc);
@@ -789,7 +789,7 @@ void GUI_DrawFont64_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 			else
 			{
 				POINT_COLOR=fc;
-				if(tfont64[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+				if(tfont64[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 				x++;
 				if((x-x0)==64)
 				{
@@ -800,10 +800,10 @@ void GUI_DrawFont64_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 			}
 					
 		}				  	
-				continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+				continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 			}
 	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 } 
 
 void GUI_DrawFont40_80_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
@@ -815,7 +815,7 @@ void GUI_DrawFont40_80_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 	{
 	for(j=0;j<8;j++)
 		{
-			if(!mode) //·Çµş¼Ó·½Ê½
+			if(!mode) //éå åŠ æ–¹å¼
 			{
 				if(tfont40_80[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 				else Lcd_WriteData_16Bit(bc);
@@ -823,7 +823,7 @@ void GUI_DrawFont40_80_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 			else
 			{
 				POINT_COLOR=fc;
-				if(tfont40_80[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+				if(tfont40_80[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 				x++;
 				if((x-x0)==40)
 				{
@@ -834,10 +834,10 @@ void GUI_DrawFont40_80_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 			}
 					
 		}				  	
-				continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+				continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 			}
 	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 } 
 
 void GUI_DrawFont48_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
@@ -849,7 +849,7 @@ void GUI_DrawFont48_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 	{
 	for(j=0;j<8;j++)
 		{
-			if(!mode) //·Çµş¼Ó·½Ê½
+			if(!mode) //éå åŠ æ–¹å¼
 			{
 				if(tfont48[k].Msk[i]&(0x80>>j))	Lcd_WriteData_16Bit(fc);
 				else Lcd_WriteData_16Bit(bc);
@@ -857,7 +857,7 @@ void GUI_DrawFont48_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 			else
 			{
 				POINT_COLOR=fc;
-				if(tfont48[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//»­Ò»¸öµã
+				if(tfont48[k].Msk[i]&(0x80>>j))	LCD_DrawPoint(x,y);//ç”»ä¸€ä¸ªç‚¹
 				x++;
 				if((x-x0)==48)
 				{
@@ -868,10 +868,10 @@ void GUI_DrawFont48_one(u16 x, u16 y, u16 fc, u16 bc, u8 k,u8 mode)
 			}
 					
 		}				  	
-				continue;  //²éÕÒµ½¶ÔÓ¦µãÕó×Ö¿âÁ¢¼´ÍË³ö£¬·ÀÖ¹¶à¸öºº×ÖÖØ¸´È¡Ä£´øÀ´Ó°Ïì
+				continue;  //æŸ¥æ‰¾åˆ°å¯¹åº”ç‚¹é˜µå­—åº“ç«‹å³é€€å‡ºï¼Œé˜²æ­¢å¤šä¸ªæ±‰å­—é‡å¤å–æ¨¡å¸¦æ¥å½±å“
 			}
 	
-	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//»Ö¸´´°¿ÚÎªÈ«ÆÁ  
+	LCD_SetWindows(0,0,lcddev.width-1,lcddev.height-1);//æ¢å¤çª—å£ä¸ºå…¨å±  
 } 
 
 

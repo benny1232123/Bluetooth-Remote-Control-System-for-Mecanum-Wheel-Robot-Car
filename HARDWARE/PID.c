@@ -1,21 +1,21 @@
 #include "ALL_Head.h"
 
-pid_param_t motorFL_PID;//×óÇ°ÂÖ
-pid_param_t motorFR_PID;//ÓÒÇ°ÂÖ
-pid_param_t motorBL_PID;//×óºóÂÖ
-pid_param_t motorBR_PID;//ÓÒºóÂÖ
+pid_param_t motorFL_PID;//å·¦å‰è½®
+pid_param_t motorFR_PID;//å³å‰è½®
+pid_param_t motorBL_PID;//å·¦åè½®
+pid_param_t motorBR_PID;//å³åè½®
 
 
 /*************************************************************************
- *  º¯ÊıÃû³Æ£ºfloat constrain_float(float amt, float low, float high)
- *  ¹¦ÄÜËµÃ÷£ºÏŞ·ùº¯Êı
- *  ²ÎÊıËµÃ÷£º
-  * @param    amt   £º ²ÎÊı
-  * @param    low   £º ×îµÍÖµ
-  * @param    high  £º ×î¸ßÖµ
- *  º¯Êı·µ»Ø£ºÎŞ
- *  ĞŞ¸ÄÊ±¼ä£º2020Äê4ÔÂ1ÈÕ
- *  ±¸    ×¢£º
+ *  å‡½æ•°åç§°ï¼šfloat constrain_float(float amt, float low, float high)
+ *  åŠŸèƒ½è¯´æ˜ï¼šé™å¹…å‡½æ•°
+ *  å‚æ•°è¯´æ˜ï¼š
+  * @param    amt   ï¼š å‚æ•°
+  * @param    low   ï¼š æœ€ä½å€¼
+  * @param    high  ï¼š æœ€é«˜å€¼
+ *  å‡½æ•°è¿”å›ï¼šæ— 
+ *  ä¿®æ”¹æ—¶é—´ï¼š2020å¹´4æœˆ1æ—¥
+ *  å¤‡    æ³¨ï¼š
  *************************************************************************/
 float constrain_float(float amt, float low, float high)
 {
@@ -23,10 +23,10 @@ float constrain_float(float amt, float low, float high)
 }
 
 
-// pid²ÎÊı³õÊ¼»¯º¯Êı
+// pidå‚æ•°åˆå§‹åŒ–å‡½æ•°
 void PidInit(void)
 {
-    //×óÇ°ÂÖPID
+    //å·¦å‰è½®PID
     motorFL_PID.kp        = 0;
     motorFL_PID.ki        = 0;
     motorFL_PID.kd        = 0;
@@ -40,7 +40,7 @@ void PidInit(void)
     motorFL_PID.last_derivative   = 0;
     motorFL_PID.last_t    = 0;
 
-    //ÓÒÇ°ÂÖPID
+    //å³å‰è½®PID
     motorFR_PID.kp        = 0;
     motorFR_PID.ki        = 0;
     motorFR_PID.kd        = 0;
@@ -54,7 +54,7 @@ void PidInit(void)
     motorFR_PID.last_derivative   = 0;
     motorFR_PID.last_t    = 0;
 
-    //×óºóÂÖPID
+    //å·¦åè½®PID
     motorBL_PID.kp        = 0;
     motorBL_PID.ki        = 0;
     motorBL_PID.kd        = 0;
@@ -69,7 +69,7 @@ void PidInit(void)
     motorBL_PID.last_t    = 0;
 
 
-    //ÓÒºóÂÖPID
+    //å³åè½®PID
     motorBR_PID.kp        = 0;
     motorBR_PID.ki        = 0;
     motorBR_PID.kd        = 0;
@@ -87,21 +87,21 @@ void PidInit(void)
 }
 
 /*************************************************************************
- *  º¯ÊıÃû³Æ£ºfloat constrain_float(float amt, float low, float high)
- *  ¹¦ÄÜËµÃ÷£ºpidÎ»ÖÃÊ½¿ØÖÆÆ÷Êä³ö
- *  ²ÎÊıËµÃ÷£º
-  * @param    pid     pid²ÎÊı
-  * @param    error   pidÊäÈëÎó²î
- *  º¯Êı·µ»Ø£ºPIDÊä³ö½á¹û
- *  ĞŞ¸ÄÊ±¼ä£º2020Äê4ÔÂ1ÈÕ
- *  ±¸    ×¢£º
+ *  å‡½æ•°åç§°ï¼šfloat constrain_float(float amt, float low, float high)
+ *  åŠŸèƒ½è¯´æ˜ï¼špidä½ç½®å¼æ§åˆ¶å™¨è¾“å‡º
+ *  å‚æ•°è¯´æ˜ï¼š
+  * @param    pid     pidå‚æ•°
+  * @param    error   pidè¾“å…¥è¯¯å·®
+ *  å‡½æ•°è¿”å›ï¼šPIDè¾“å‡ºç»“æœ
+ *  ä¿®æ”¹æ—¶é—´ï¼š2020å¹´4æœˆ1æ—¥
+ *  å¤‡    æ³¨ï¼š
  *************************************************************************/
 float PidLocCtrl(pid_param_t * pid, float error)
 {
-    /* ÀÛ»ıÎó²î */
+    /* ç´¯ç§¯è¯¯å·® */
     pid->integrator += error;
 
-    /* Îó²îÏŞ·ù */
+    /* è¯¯å·®é™å¹… */
     pid->integrator = constrain_float(pid->integrator, -pid->imax, pid->imax);
 
     pid->out_p = pid->kp * error;
@@ -115,14 +115,14 @@ float PidLocCtrl(pid_param_t * pid, float error)
     return pid->out;
 }
 /*************************************************************************
- *  º¯ÊıÃû³Æ£ºfloat constrain_float(float amt, float low, float high)
- *  ¹¦ÄÜËµÃ÷£ºpidÔöÁ¿Ê½¿ØÖÆÆ÷Êä³ö
- *  ²ÎÊıËµÃ÷£º
-  * @param    pid     pid²ÎÊı
-  * @param    error   pidÊäÈëÎó²î
- *  º¯Êı·µ»Ø£ºPIDÊä³ö½á¹û   ×¢ÒâÊä³ö½á¹ûÒÑ¾­°üº­ÁËÉÏ´Î½á¹û
- *  ĞŞ¸ÄÊ±¼ä£º2020Äê4ÔÂ1ÈÕ
- *  ±¸    ×¢£º
+ *  å‡½æ•°åç§°ï¼šfloat constrain_float(float amt, float low, float high)
+ *  åŠŸèƒ½è¯´æ˜ï¼špidå¢é‡å¼æ§åˆ¶å™¨è¾“å‡º
+ *  å‚æ•°è¯´æ˜ï¼š
+  * @param    pid     pidå‚æ•°
+  * @param    error   pidè¾“å…¥è¯¯å·®
+ *  å‡½æ•°è¿”å›ï¼šPIDè¾“å‡ºç»“æœ   æ³¨æ„è¾“å‡ºç»“æœå·²ç»åŒ…æ¶µäº†ä¸Šæ¬¡ç»“æœ
+ *  ä¿®æ”¹æ—¶é—´ï¼š2020å¹´4æœˆ1æ—¥
+ *  å¤‡    æ³¨ï¼š
  *************************************************************************/
 float PidIncCtrl(pid_param_t * pid, float error)
 {
@@ -141,14 +141,14 @@ float PidIncCtrl(pid_param_t * pid, float error)
 }
 
 /*************************************************************************
- *  º¯ÊıÃû³Æ£ºfloat constrain_float(float amt, float low, float high)
- *  ¹¦ÄÜËµÃ÷£ºpidÔöÁ¿Ê½¿ØÖÆÆ÷Êä³ö
- *  ²ÎÊıËµÃ÷£º
-  * @param    pid     pid²ÎÊı
-  * @param    error   pidÊäÈëÎó²î
- *  º¯Êı·µ»Ø£ºPIDÊä³ö½á¹û   ×¢ÒâÊä³ö½á¹ûÒÑ¾­°üº­ÁËÉÏ´Î½á¹û
- *  ĞŞ¸ÄÊ±¼ä£º2020Äê4ÔÂ1ÈÕ
- *  ±¸    ×¢£º
+ *  å‡½æ•°åç§°ï¼šfloat constrain_float(float amt, float low, float high)
+ *  åŠŸèƒ½è¯´æ˜ï¼špidå¢é‡å¼æ§åˆ¶å™¨è¾“å‡º
+ *  å‚æ•°è¯´æ˜ï¼š
+  * @param    pid     pidå‚æ•°
+  * @param    error   pidè¾“å…¥è¯¯å·®
+ *  å‡½æ•°è¿”å›ï¼šPIDè¾“å‡ºç»“æœ   æ³¨æ„è¾“å‡ºç»“æœå·²ç»åŒ…æ¶µäº†ä¸Šæ¬¡ç»“æœ
+ *  ä¿®æ”¹æ—¶é—´ï¼š2020å¹´4æœˆ1æ—¥
+ *  å¤‡    æ³¨ï¼š
  *************************************************************************/
 float My_PidIncCtrl(pid_param_t * pid, float error)
 {

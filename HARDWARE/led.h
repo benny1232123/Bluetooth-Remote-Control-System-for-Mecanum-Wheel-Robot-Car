@@ -6,7 +6,7 @@
 #define LED2 PBout(8)// PB8
 #define LED3 PBout(9)// PB9
 
-void LED_Init(void);//³õÊ¼»¯
+void LED_Init(void);//åˆå§‹åŒ–
 
 		 				    
 #endif

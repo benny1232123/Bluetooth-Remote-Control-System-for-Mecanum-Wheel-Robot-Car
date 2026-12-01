@@ -16,20 +16,20 @@ extern unsigned char uart2_str_count;
 extern unsigned char uart2_str_T_count;
 extern unsigned char uart2_str_flag;
 
-//X=288,Y=201ÎªÖĞĞÄµãÎ»ÖÃ
+//X=288,Y=201ä¸ºä¸­å¿ƒç‚¹ä½ç½®
 #define opemv_middle_X		160
 #define opemv_middle_Y		120
 
 extern unsigned char QR_codeRxCnt;;
-extern unsigned char QR_codeBuffer[20];  //¶şÎ¬ÂëÄ£¿éÖĞ½ÓÊÜµÄ×Ö·û´®±£´æÊı×é
+extern unsigned char QR_codeBuffer[20];  //äºŒç»´ç æ¨¡å—ä¸­æ¥å—çš„å­—ç¬¦ä¸²ä¿å­˜æ•°ç»„
 extern uint32_t  QR_codeRx_Date;
 
 extern int opemv_X; 							
-extern int opemv_Y;               //  openmv·µ»ØµÄÉ«¿éµãµÄWºÍYÖµ
-extern unsigned char OpenmvBuffer[20];  //open mv½ÓÊÜµÄ×Ö·û´®±£´æÊı×é
-extern unsigned char OpenmvRxCnt;   //¼ÇÂ¼½ÓÊÜµÄÎ»Êı
-extern unsigned char Openmv_flag;   //½ÓÊÜµ½µÄÊı¾İ±êÖ¾Î»
-extern unsigned char Openmv_track_start;   //¿ªÆôopenmv¶¨µãÑ­¼£±êÖ¾Î»
+extern int opemv_Y;               //  openmvè¿”å›çš„è‰²å—ç‚¹çš„Wå’ŒYå€¼
+extern unsigned char OpenmvBuffer[20];  //open mvæ¥å—çš„å­—ç¬¦ä¸²ä¿å­˜æ•°ç»„
+extern unsigned char OpenmvRxCnt;   //è®°å½•æ¥å—çš„ä½æ•°
+extern unsigned char Openmv_flag;   //æ¥å—åˆ°çš„æ•°æ®æ ‡å¿—ä½
+extern unsigned char Openmv_track_start;   //å¼€å¯openmvå®šç‚¹å¾ªè¿¹æ ‡å¿—ä½
 
 void uart1_init(u32 bound);
 void uart2_init(u32 bound);

@@ -7,23 +7,23 @@ typedef struct
     float                kp;         //P
     float                ki;         //I
     float                kd;         //D
-    float                imax;       //»ı·ÖÏŞ·ù
+    float                imax;       //ç§¯åˆ†é™å¹…
 
-    float                out_p;  //KPÊä³ö
-    float                out_i;  //KIÊä³ö
-    float                out_d;  //KDÊä³ö
-    float                out;    //pidÊä³ö
+    float                out_p;  //KPè¾“å‡º
+    float                out_i;  //KIè¾“å‡º
+    float                out_d;  //KDè¾“å‡º
+    float                out;    //pidè¾“å‡º
 
-    float                integrator; //< »ı·ÖÖµ
-    float                last_error; //< ÉÏ´ÎÎó²î
-    float                last_derivative;//< ÉÏ´ÎÎó²îÓëÉÏÉÏ´ÎÎó²îÖ®²î
-    unsigned long        last_t;     //< ÉÏ´ÎÊ±¼ä
+    float                integrator; //< ç§¯åˆ†å€¼
+    float                last_error; //< ä¸Šæ¬¡è¯¯å·®
+    float                last_derivative;//< ä¸Šæ¬¡è¯¯å·®ä¸ä¸Šä¸Šæ¬¡è¯¯å·®ä¹‹å·®
+    unsigned long        last_t;     //< ä¸Šæ¬¡æ—¶é—´
 }pid_param_t;
 
-extern pid_param_t motorFL_PID;//×óÇ°ÂÖ
-extern pid_param_t motorFR_PID;//ÓÒÇ°ÂÖ
-extern pid_param_t motorBL_PID;//×óºóÂÖ
-extern pid_param_t motorBR_PID;//ÓÒºóÂÖ
+extern pid_param_t motorFL_PID;//å·¦å‰è½®
+extern pid_param_t motorFR_PID;//å³å‰è½®
+extern pid_param_t motorBL_PID;//å·¦åè½®
+extern pid_param_t motorBR_PID;//å³åè½®
 
 
 

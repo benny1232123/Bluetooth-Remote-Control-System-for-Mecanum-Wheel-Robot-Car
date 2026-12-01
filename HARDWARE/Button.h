@@ -2,7 +2,7 @@
 #define __Button_H	 
   
 
-//开关标志位
+//寮�鍏虫爣蹇椾綅
 extern unsigned char key1_flag;
 extern unsigned char key2_flag;
 extern unsigned char key3_flag;
