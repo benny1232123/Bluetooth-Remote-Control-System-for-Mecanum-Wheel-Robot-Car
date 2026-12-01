@@ -34,7 +34,7 @@ run: tests$(EXE)
 	./tests$(EXE)
 
 tests$(EXE): $(SRC) $(HDR)
-	$(CC) $(CFLAGS) -I$(LOGIC) $(SRC) -o tests$(EXE)
+	$(CC) $(CFLAGS) -I$(LOGIC) $(SRC) -o tests$(EXE) -lm
 
 clean:
 	rm -f tests tests.exe
