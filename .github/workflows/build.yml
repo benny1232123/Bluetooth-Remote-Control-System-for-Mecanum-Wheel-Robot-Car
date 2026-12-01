@@ -37,3 +37,12 @@ jobs:
             build/TOUCH.bin
           if-no-files-found: error
           retention-days: 30
+
+  host-tests:
+    name: Host unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run logic tests
+        run: make test

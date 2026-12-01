@@ -33,9 +33,14 @@ flowchart TB
   end
   subgraph L2[算法与逻辑层]
     RC[RobotCalculate<br/>轮速 → 底盘速度]
-    MK[mecanum<br/>逆运动学]
     PID[IncrementalPID / PositionPID / YawPID]
-    SM[舵机平滑插值]
+    subgraph LOGIC[logic/ 无 HAL 依赖]
+      MK[mecanum_solve<br/>逆运动学]
+      BC[bt_decode<br/>指令解码]
+      SS[servo_slew<br/>舵机插值]
+      LM[link_monitor<br/>心跳 / 超时]
+      FR[wit_feed / qr_feed<br/>串口帧解析]
+    end
   end
   subgraph L3[驱动层 HARDWARE]
     TB[TB6612 方向 + TIM8 PWM]
@@ -61,8 +66,11 @@ flowchart TB
   L2 --> L3 --> L4
 ```
 
-依赖方向自上而下。当前的实际耦合点是 `my_car` 全局结构体：算法层直接读写全局状态和硬件，
-没有事件总线，也没有接口抽象——这也是 Roadmap 中"抽纯逻辑层 + 单测"要解决的问题。
+依赖方向自上而下。`logic/` 中的模块只依赖 `<stdint.h>` / `<stdbool.h>`，不引用任何 HAL 头文件，
+因此可以在主机上编译并做单元测试（见 §7）。
+
+仍未解耦的是 `RobotCalculate()`、PID 与 `my_car` 全局结构体：它们直接读写硬件状态，
+只能上机验证。把它们推进 `logic/` 是 Roadmap 的下一步。
 
 ## 3. 控制链路
 
@@ -165,7 +173,8 @@ stateDiagram-v2
 
 ## 5. 舵机平滑
 
-三路舵机在 TIM7 中向目标值线性逼近，避免 STEP 式跳变引起电源跌落：
+三路舵机在 TIM7 中向目标值线性逼近，避免 STEP 式跳变引起电源跌落。插值由 `logic/servo_slew.c`
+完成，夹爪在插值后额外夹到 `[clip_loosen, clip_hold]`。
 
 | 舵机 | 通道 | 目标变量 | 每 tick 步长 | 范围 |
 |------|------|----------|--------------|------|
@@ -197,3 +206,28 @@ TIM6 100 Hz: 编码器 → 轮速 → 底盘速度 → PID/逆解 → PWM/TB6612
 TIM7  10 Hz: 心跳 / 超时 / 舵机插值 / 自动任务 → 舵机 / 步进
 SPI2  主循环: my_car 全局状态 → TFT 状态页
 ```
+
+## 8. 测试策略
+
+纯逻辑放进 `logic/`，用主机编译器测试，不依赖 Keil 或 ARM 工具链：
+
+```
+make test        # 等价于 make -C tests/host
+```
+
+| 模块 | 覆盖方式 |
+|------|----------|
+| `mecanum_solve` | 前进/平移/自转的符号关系、组合指令、线性叠加性 |
+| `bt_decode` | 大小写语义、hold/no-hold 两种模式、数字与符号、NUL |
+| `servo_slew` | 与原始三段实现**穷举对拍**（0..300 × 全部预设目标 × 6 种步长） |
+| `link_monitor` | 边界值（等于超时不触发）与 32 位计数器回绕 |
+| `wit_feed` | 完整帧解析、伪帧头重同步、负角度符号扩展 |
+| `qr_feed` | 正常帧、分隔符错误、非数字、坏帧后重同步 |
+
+当前约 13000 条断言。`servo_slew` 有一处**有意偏差**：原实现的上升分支不封顶，
+当距离目标恰好 1 个计数且步长 ≥ 2 时会永久抖动（149 → 151 → 149 …）；新实现停在目标位。
+该偏差在测试中显式固定，避免被无意改回。
+
+未覆盖的部分：`RobotCalculate()`、PID、TB6612 输出、Emm_V5 帧、TFT 刷新——这些与 HAL 绑定，
+需要上机或后续引入 HAL 桩后才能做主机端验证。
+

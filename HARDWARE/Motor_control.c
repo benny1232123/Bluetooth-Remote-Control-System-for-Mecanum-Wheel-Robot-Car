@@ -601,11 +601,14 @@ void car_yaw_pid(void)//�ǶȻ�PID��λ��ʽPID���ƣ�
 
 void  mecanum(double v_y,double  v_x  ,double  w)
 {
+		mecanum_wheel_t wheel;
 
-		my_car.motor_1.target_speed = ( v_y - v_x + w* (HALF_LENGTH +  HALF_WIDTH));//��ǰ���ӣ�motor_1+
-		my_car.motor_2.target_speed = ( v_y + v_x + w* (HALF_LENGTH +  HALF_WIDTH));//��ǰ���ӣ�motor_2-
-		my_car.motor_3.target_speed = ( v_y - v_x - w* (HALF_LENGTH +  HALF_WIDTH));//������ӣ�motor_3-
-		my_car.motor_4.target_speed = ( v_y + v_x - w* (HALF_LENGTH +  HALF_WIDTH));//�Һ����ӣ�motor_4+
+		mecanum_solve(v_x, v_y, w, HALF_LENGTH, HALF_WIDTH, &wheel);
+
+		my_car.motor_1.target_speed = wheel.fr;//��ǰ���ӣ�motor_1+
+		my_car.motor_2.target_speed = wheel.fl;//��ǰ���ӣ�motor_2-
+		my_car.motor_3.target_speed = wheel.bl;//������ӣ�motor_3-
+		my_car.motor_4.target_speed = wheel.br;//�Һ����ӣ�motor_4+
 
 		
 //		limit(my_car.motor_1.target_speed, 200.0f); // �޷�

@@ -29,6 +29,14 @@
 #include "Button.h"
 #include "fifo.h"
 
+/* HAL-free logic layer, unit tested on the host (see tests/host). */
+#include "../logic/mecanum.h"
+#include "../logic/bt_cmd.h"
+#include "../logic/servo_slew.h"
+#include "../logic/link_monitor.h"
+#include "../logic/wit_frame.h"
+#include "../logic/qr_frame.h"
+
 
 
 

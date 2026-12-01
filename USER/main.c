@@ -54,27 +54,17 @@ static volatile unsigned long bt_last_tx_tick = 0;
 
 static void BT_ApplyCommand(uint8_t raw_cmd)
 {
+	bt_cmd_t decoded;
+	uint8_t cmd;
+	uint8_t is_press;
+
 	if (raw_cmd == 0)
 		return;
 
 	//閹稿绗呮穱婵囧瘮濡€崇础閿涙氨瀹崇€规艾鐨崘娆忕摟缁楋箒銆冪粈鐑樺瘻娑?start)閿涘苯顕惔鏃傛畱婢堆冨晸鐎涙顑佺悰銊с仛閺夋儳绱?stop)
-	uint8_t cmd = raw_cmd;
-	uint8_t is_press = 1; // default treat as press
-	if (cmd >= 'a' && cmd <= 'z')
-	{
-		// lower-case -> press; map to upper for switch convenience
-		cmd = (uint8_t)(cmd - 'a' + 'A');
-		is_press = 1;
-	}
-	else if (cmd >= 'A' && cmd <= 'Z')
-	{
-		// upper-case -> release in hold mode, press in legacy mode
-		#if BT_HOLD_MODE
-		is_press = 0;
-		#else
-		is_press = 1;
-		#endif
-	}
+	decoded = bt_decode(raw_cmd, BT_HOLD_MODE != 0);
+	cmd = decoded.key;
+	is_press = decoded.is_press ? 1 : 0;
 
 	uint16_t turntable_min = Servo_turntable_front;
 	uint16_t turntable_max = Servo_turntable_behind;
@@ -525,7 +515,7 @@ void TIM7_IRQHandler(void)//10Hz,閿?.1s=100ms
 
 				Timer7_count ++;//閻劋绨拋鈩冩
 
-					if ((Timer7_count - bt_last_tx_tick) >= BT_HEARTBEAT_TICKS)
+					if (heartbeat_due(Timer7_count, bt_last_tx_tick, BT_HEARTBEAT_TICKS))
 						{
 							#if BT_USE_UART5
 							USART_SendData(UART5, 'H');
@@ -534,7 +524,7 @@ void TIM7_IRQHandler(void)//10Hz,閿?.1s=100ms
 							#endif
 							bt_last_tx_tick = Timer7_count;
 						}
-						if ((Timer7_count - bt_last_rx_tick) > BT_TIMEOUT_TICKS)
+						if (link_timed_out(Timer7_count, bt_last_rx_tick, BT_TIMEOUT_TICKS))
 						{
 							bt_vx = 0.0f;
 							bt_vy = 0.0f;
@@ -547,43 +537,15 @@ void TIM7_IRQHandler(void)//10Hz,閿?.1s=100ms
 							}
 						}
 
-					if (Servo_clip_duty < bt_clip_target)
-					{
-						Servo_clip_duty = (uint16_t)constrain_uint16_t((uint16_t)(Servo_clip_duty + BT_CLIP_STEP), bt_clip_min, bt_clip_max);
-					}
-					else if (Servo_clip_duty > bt_clip_target)
-					{
-						uint16_t next_clip = (Servo_clip_duty > BT_CLIP_STEP) ? (uint16_t)(Servo_clip_duty - BT_CLIP_STEP) : bt_clip_min;
-						Servo_clip_duty = constrain_uint16_t(next_clip, bt_clip_min, bt_clip_max);
-					}
+					Servo_clip_duty = constrain_uint16_t(
+						servo_slew(Servo_clip_duty, bt_clip_target, BT_CLIP_STEP),
+						bt_clip_min, bt_clip_max);
 
-				if (Servo_turntable_duty < Servo_turntable_target)
-				{
-					Servo_turntable_duty = (uint16_t)(Servo_turntable_duty + BT_TURNTABLE_SMOOTH_STEP);
-					if (Servo_turntable_duty > Servo_turntable_target)
-						Servo_turntable_duty = Servo_turntable_target;
-				}
-				else if (Servo_turntable_duty > Servo_turntable_target)
-				{
-					if (Servo_turntable_duty > BT_TURNTABLE_SMOOTH_STEP)
-						Servo_turntable_duty = (uint16_t)(Servo_turntable_duty - BT_TURNTABLE_SMOOTH_STEP);
-					else
-						Servo_turntable_duty = Servo_turntable_target;
-				}
+				Servo_turntable_duty = servo_slew(Servo_turntable_duty, Servo_turntable_target,
+				                                  BT_TURNTABLE_SMOOTH_STEP);
 
-				if (Servo_platform_duty < bt_platform_target)
-				{
-					Servo_platform_duty = (uint16_t)(Servo_platform_duty + BT_PLATFORM_SMOOTH_STEP);
-					if (Servo_platform_duty > bt_platform_target)
-						Servo_platform_duty = bt_platform_target;
-				}
-				else if (Servo_platform_duty > bt_platform_target)
-				{
-					if (Servo_platform_duty > BT_PLATFORM_SMOOTH_STEP)
-						Servo_platform_duty = (uint16_t)(Servo_platform_duty - BT_PLATFORM_SMOOTH_STEP);
-					else
-						Servo_platform_duty = bt_platform_target;
-				}
+				Servo_platform_duty = servo_slew(Servo_platform_duty, bt_platform_target,
+				                                 BT_PLATFORM_SMOOTH_STEP);
 
 				// ========== 自动取放任务 ==========
 				// 流程: 升降台向下5000 -> 爪子闭合 -> 上升5000 -> 云台到基准位 -> 下降3000 -> 爪子释放 -> 载物盘转 -> 抬升3000+云台回70
@@ -909,52 +871,26 @@ void USART2_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張�
 unsigned char Cmd_GetPkt(unsigned char byte);
 
 //濞夈劍鍓伴敍姘礁鏉堥€涜礋0鎺硚-180鎺抽敍灞戒箯鏉堥€涜礋180鎺硚0鎺?
-uint8_t HWT_ResBuffer[22] = {0};  //闂勨偓閾昏桨鍗庨崒銊ョ摠閺佹壆绮?
-unsigned char HWT_ResCnt = 0;
+static wit_frame_t wit_parser;
+#if !BT_USE_UART5
+static qr_frame_t qr_parser;
+#endif
 void USART3_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張宥呭缁嬪绨?
 	{
+		wit_sample_t sample;
+
 
 	if(USART_GetITStatus(USART3, USART_IT_RXNE) != RESET)  //妫€鏌IM7鏇存柊涓柇鍙戠敓缃綅
 		{
 		   uart3_Res = USART_ReceiveData(USART3);	//读取接收到的数据			
-		HWT_ResBuffer[HWT_ResCnt] = uart3_Res;
-			short yaw;	
-		  short w;
-			switch (HWT_ResCnt)
-				{
-					case 0:
-						if (HWT_ResBuffer[HWT_ResCnt] == 0x55)
-						{
-							HWT_ResCnt++;
-						}
-						break;
-					case 1:
-						if (HWT_ResBuffer[HWT_ResCnt] == 0x52)
-						{
-							HWT_ResCnt++;
-						}
-						else
-						{
-							HWT_ResCnt = 0;
-						}
-						break;
-		default:
-						HWT_ResCnt++;
-						break;
-				}
-				if(HWT_ResCnt ==  21)
-				{
-						yaw = (short)((((short)HWT_ResBuffer[18]) << 8) | HWT_ResBuffer[17]);
-						YAW = (float)yaw / 32768 * 180;
-						
-						my_car.yaw = YAW;  //瑜版挸澧犵憴鎺戝鐠у鈧?
 
+			if (wit_feed(&wit_parser, uart3_Res, &sample))
+			{
+				YAW = wit_yaw_deg(sample.yaw_raw);
+				my_car.yaw = YAW;
 
-						w = (short)((((short)HWT_ResBuffer[7]) << 8) | HWT_ResBuffer[6]);
-						W_Z = (float)w / 32768 * 2000;
-					
-					HWT_ResCnt = 0;
-				}
+				W_Z = wit_wz(sample.wz_raw);
+			}
   		 USART_ClearITPendingBit(USART3, USART_IT_RXNE);//濞撳懘娅嶵IMx閺囧瓨鏌婃稉顓熸焽閺嶅洤绻?
 
      } 
@@ -989,39 +925,12 @@ void UART5_IRQHandler(void)                	//娑撴彃褰?娑擃厽鏌囬張宥
 			bt_cmd = 0;
 			USART_SendData(UART5, uart5_Res);
 			#else
-			QR_codeBuffer[QR_codeRxCnt] = uart5_Res;
-			QR_codeRxCnt++;
-			if(QR_codeRxCnt == 20)  QR_codeRxCnt = 0;
+			int32_t qr_value;
 
-//			if(QR_codeRxCnt >= 7 && uart5_Res == '+')
-//			{
-//				QR_codeBuffer[0] = QR_codeBuffer[QR_codeRxCnt-7];
-//				QR_codeBuffer[1] = QR_codeBuffer[QR_codeRxCnt-6];
-//				QR_codeBuffer[2] = QR_codeBuffer[QR_codeRxCnt-5];
-//				QR_codeBuffer[3] = QR_codeBuffer[QR_codeRxCnt-4];
-//				QR_codeBuffer[4] = QR_codeBuffer[QR_codeRxCnt-3];
-//				QR_codeBuffer[5] = QR_codeBuffer[QR_codeRxCnt-2];
-//				QR_codeBuffer[6] =  '\n';
-//				QR_codeRx_Date = atoi((const char *)(QR_codeBuffer)); //213321
-//				memset(QR_codeBuffer, '\n', QR_codeRxCnt);
-//				QR_codeRxCnt = 0;
-//			}
-//			else if(QR_codeRxCnt < 7 && uart5_Res == '+')
-//				QR_codeRxCnt = 0;
-			
-
-		
-			if(QR_codeRxCnt == 7 && QR_codeBuffer[3] == '+')
+			if (qr_feed(&qr_parser, uart5_Res, &qr_value))
 			{
-				QR_codeBuffer[3] = QR_codeBuffer[4];
-				QR_codeBuffer[4] = QR_codeBuffer[5];
-				QR_codeBuffer[5] = QR_codeBuffer[6];
-				QR_codeBuffer[6] =  '\n';
-				QR_codeRx_Date = atoi((const char *)(QR_codeBuffer)); //213321
-				memset(QR_codeBuffer, '\n', QR_codeRxCnt);
-				QR_codeRxCnt = 0;
+				QR_codeRx_Date = (uint32_t)qr_value;
 			}
-			else if(QR_codeRxCnt == 7)  QR_codeRxCnt = 0;
 			#endif
 			
 				//321+213

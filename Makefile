@@ -20,7 +20,7 @@ SIZE    := $(PREFIX)size
 MCU      := -mcpu=cortex-m3 -mthumb -mfloat-abi=soft
 OPT      := -Os
 DEFS     := -DSTM32F10X_HD -DUSE_STDPERIPH_DRIVER
-INCLUDES := -IUSER -ICORE -IHARDWARE -ISTM32F10x_FWLib/inc -ISYSTEM/sys -ISYSTEM/delay
+INCLUDES := -IUSER -ICORE -IHARDWARE -ISTM32F10x_FWLib/inc -ISYSTEM/sys -ISYSTEM/delay -Ilogic
 
 CFLAGS   := $(MCU) $(DEFS) $(INCLUDES) $(OPT) \
             -ffunction-sections -fdata-sections -fcommon \
@@ -42,6 +42,7 @@ C_SOURCES := \
   USER/stm32f10x_it.c \
   USER/system_stm32f10x.c \
   SYSTEM/delay/delay.c \
+  $(wildcard logic/*.c) \
   $(wildcard HARDWARE/*.c) \
   $(wildcard STM32F10x_FWLib/src/*.c)
 
@@ -51,10 +52,14 @@ OBJECTS := $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)) $(notdir $(ASM
 vpath %.c $(sort $(dir $(C_SOURCES)))
 vpath %.s $(sort $(dir $(ASM_SOURCES)))
 
-.PHONY: all clean size
+.PHONY: all clean size test
 
 all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).hex $(BUILD_DIR)/$(TARGET).bin
 	$(SIZE) $(BUILD_DIR)/$(TARGET).elf
+
+# Host-side unit tests for logic/ (no cross compiler involved).
+test:
+	"$(MAKE)" -C tests/host
 
 $(BUILD_DIR):
 	@mkdir -p $@
