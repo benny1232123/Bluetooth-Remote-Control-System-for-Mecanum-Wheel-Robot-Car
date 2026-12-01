@@ -18,9 +18,9 @@ virtualFolder:
       files:
         - path: ../HARDWARE/Encoder.c
         - path: ../HARDWARE/Encoder.h
-        - path: ../HARDWARE/FONT.H
+        - path: ../HARDWARE/font.h
         - path: ../HARDWARE/GUI.c
-        - path: ../HARDWARE/GUI.h
+        - path: ../HARDWARE/gui.h
         - path: ../HARDWARE/lcd.c
         - path: ../HARDWARE/lcd.h
         - path: ../HARDWARE/Motor_control.c
@@ -29,9 +29,7 @@ virtualFolder:
         - path: ../HARDWARE/Servo_control.c
         - path: ../HARDWARE/Servo_control.h
         - path: ../HARDWARE/SPI.c
-        - path: ../HARDWARE/SPI.h
-        - path: ../HARDWARE/test.c
-        - path: ../HARDWARE/test.h
+        - path: ../HARDWARE/spi.h
         - path: ../HARDWARE/usart.c
         - path: ../HARDWARE/usart.h
         - path: ../HARDWARE/Timer.c
@@ -47,6 +45,21 @@ virtualFolder:
         - path: ../HARDWARE/Button.h
         - path: ../HARDWARE/fifo.c
         - path: ../HARDWARE/fifo.h
+      folders: []
+    - name: LOGIC
+      files:
+        - path: ../logic/mecanum.c
+        - path: ../logic/bt_cmd.c
+        - path: ../logic/servo_slew.c
+        - path: ../logic/link_monitor.c
+        - path: ../logic/wit_frame.c
+        - path: ../logic/qr_frame.c
+        - path: ../logic/mecanum.h
+        - path: ../logic/bt_cmd.h
+        - path: ../logic/servo_slew.h
+        - path: ../logic/link_monitor.h
+        - path: ../logic/wit_frame.h
+        - path: ../logic/qr_frame.h
       folders: []
     - name: CORE
       files:

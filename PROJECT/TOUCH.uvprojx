@@ -551,6 +551,71 @@
           </Files>
         </Group>
         <Group>
+          <GroupName>LOGIC</GroupName>
+          <Files>
+            <File>
+              <FileName>mecanum.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\logic\mecanum.c</FilePath>
+            </File>
+            <File>
+              <FileName>mecanum.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\logic\mecanum.h</FilePath>
+            </File>
+            <File>
+              <FileName>bt_cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\logic\bt_cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>bt_cmd.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\logic\bt_cmd.h</FilePath>
+            </File>
+            <File>
+              <FileName>servo_slew.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\logic\servo_slew.c</FilePath>
+            </File>
+            <File>
+              <FileName>servo_slew.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\logic\servo_slew.h</FilePath>
+            </File>
+            <File>
+              <FileName>link_monitor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\logic\link_monitor.c</FilePath>
+            </File>
+            <File>
+              <FileName>link_monitor.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\logic\link_monitor.h</FilePath>
+            </File>
+            <File>
+              <FileName>wit_frame.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\logic\wit_frame.c</FilePath>
+            </File>
+            <File>
+              <FileName>wit_frame.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\logic\wit_frame.h</FilePath>
+            </File>
+            <File>
+              <FileName>qr_frame.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\logic\qr_frame.c</FilePath>
+            </File>
+            <File>
+              <FileName>qr_frame.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\logic\qr_frame.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
           <GroupName>CORE</GroupName>
           <Files>
             <File>
