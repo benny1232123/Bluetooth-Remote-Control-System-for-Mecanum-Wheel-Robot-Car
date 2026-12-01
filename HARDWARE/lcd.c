@@ -1,7 +1,7 @@
 #include "lcd.h"
 #include "stdlib.h"
 #include "delay.h"	 
-#include "SPI.h"
+#include "spi.h"
 
 	   
 //管理LCD重要参数
