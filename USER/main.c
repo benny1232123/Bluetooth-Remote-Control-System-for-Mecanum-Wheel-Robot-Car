@@ -351,7 +351,6 @@ int main(void)
 	
 	
 	
-	�弶娅犵仦蹇撳灥婵瀵?
 	Button_Control_init();
 	HWT_Init();//闂勨偓閾昏桨鍗庨崚婵嗩潗閸?
 

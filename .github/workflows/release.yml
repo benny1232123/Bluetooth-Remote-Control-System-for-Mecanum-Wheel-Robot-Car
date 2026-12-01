@@ -1,0 +1,39 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi make
+
+      - name: Build firmware
+        run: make -j"$(nproc)"
+
+      - name: Package firmware
+        run: |
+          mkdir -p dist
+          cp build/TOUCH.elf "dist/TOUCH-${{ github.ref_name }}.elf"
+          cp build/TOUCH.hex "dist/TOUCH-${{ github.ref_name }}.hex"
+          cp build/TOUCH.bin "dist/TOUCH-${{ github.ref_name }}.bin"
+          arm-none-eabi-size build/TOUCH.elf | tee dist/SIZE.txt
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/* \
+            --title "${{ github.ref_name }}" \
+            --generate-notes

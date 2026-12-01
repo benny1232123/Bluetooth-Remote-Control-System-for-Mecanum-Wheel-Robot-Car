@@ -1,0 +1,39 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: GCC build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi make
+
+      - name: Build firmware
+        run: make -j"$(nproc)"
+
+      - name: Report memory usage
+        run: arm-none-eabi-size build/TOUCH.elf
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOUCH-firmware
+          path: |
+            build/TOUCH.elf
+            build/TOUCH.hex
+            build/TOUCH.bin
+          if-no-files-found: error
+          retention-days: 30
